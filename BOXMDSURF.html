@@ -3041,19 +3041,23 @@ function renderMenu(menu){
         ? '<p class="sac-min">Pedido mínimo de <b>'+money(MIN_PEDIDO)+'</b> — '+
             'faltam <b>'+money(faltaMin)+'</b></p>'+
           '<span class="sac-go sac-go--off" aria-disabled="true">FALTAM '+money(faltaMin).toUpperCase()+'</span>'
-        : '<a class="sac-go" href="/checkout" id="sacGo">FINALIZAR COMPRA — <span id="sacGoV">'+money(tot)+'</span>'+
-            '<i class="sac-ar" aria-hidden="true">→</i></a>')+
+        : '<button type="button" class="sac-go" id="sacGo">FINALIZAR COMPRA — <span id="sacGoV">'+money(tot)+'</span>'+
+            '<i class="sac-ar" aria-hidden="true">→</i></button>'+
+          '<button type="button" class="sac-zap" id="sacZap">'+(window.ZAP_ICO||'')+'Enviar pedido pelo WhatsApp</button>')+
       (TEM_FRETE_GRATIS?'<p class="sac-frete">'+SVG_TRUCK+'Frete grátis para todo o Brasil</p>':'')+
       '<p class="sac-seg">'+SVG_LOCK+((window.__CFG||{}).cartao?'PIX ou cartão':'Pagamento via PIX')+' · ambiente seguro</p>';
     // Abaixo do mínimo não existe botão de finalizar, só o aviso.
     var go=document.getElementById('sacGo');
+    // Sem checkout próprio: "Finalizar" pede os dados de entrega e manda o
+    // pedido completo para o WhatsApp; o botão verde manda só os itens.
+    var conta=function(){return {subtotal:subtotal(),desconto:desconto(),total:total()}};
     if(go)go.addEventListener('click',function(){
       ev('checkout_click',{valor:total()/100,itens:cartCount(getCart()),combo:qtdElegivel()>=P.minQty});
-      // Só o rótulo muda. A navegação é a do próprio link e NÃO espera
-      // animação nenhuma — o que se vê aqui é o tempo que o checkout leva
-      // para responder, preenchido com um aviso em vez de um botão morto.
-      this.classList.add('indo');
-      this.innerHTML='<span class="sac-spin"></span>PREPARANDO SEU PEDIDO…';
+      if(window.MDSURF_finalizar)MDSURF_finalizar(itens.slice(),conta());
+    });
+    var zp=document.getElementById('sacZap');
+    if(zp)zp.addEventListener('click',function(){
+      if(window.MDSURF_zapItens)MDSURF_zapItens(itens.slice(),conta());
     });
     if(anima&&totalMostrado&&totalMostrado!==tot)animarTotal(totalMostrado,tot);
     totalMostrado=tot;
@@ -4162,6 +4166,251 @@ function renderAtalhos(menu){
   if(window.MDSURF_DB&&MDSURF_DB.ready)MDSURF_DB.ready.then(montarMarcas,function(){});
 })();
   </script>
+  <style id="pedido-css">
+  /* Pedido pelo WhatsApp: botão na página do produto, no carrinho e a tela de finalizar. */
+  .pdp-zap,.sac-zap{width:100%;height:50px;margin-top:10px;border:1.5px solid #1faa53;border-radius:999px;background:#fff;
+    color:#128c3e;font:inherit;font-size:14px;font-weight:800;letter-spacing:.02em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:9px;transition:background .18s,color .18s}
+  .pdp-zap svg,.sac-zap svg{width:20px;height:20px;flex:none}
+  .pdp-zap:hover,.sac-zap:hover{background:#1faa53;color:#fff}
+  .pdp-zap:active,.sac-zap:active{transform:scale(.98)}
+  button.sac-go{border:none;font:inherit;cursor:pointer}
+  .ck-fundo{position:fixed;inset:0;z-index:200;background:rgba(11,10,15,.55);display:none;
+    align-items:flex-end;justify-content:center}
+  .ck-fundo.on{display:flex}
+  @media(min-width:700px){.ck-fundo{align-items:center;padding:24px}}
+  .ck-cx{background:#fff;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow-y:auto;
+    border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+    overscroll-behavior:contain;animation:ckIn .24s cubic-bezier(.2,.8,.2,1)}
+  @media(min-width:700px){.ck-cx{border-radius:20px;padding:24px}}
+  @keyframes ckIn{from{transform:translate3d(0,24px,0)}to{transform:none}}
+  @media(prefers-reduced-motion:reduce){.ck-cx{animation:none}}
+  .ck-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .ck-hd h2{margin:0;font-size:20px;font-weight:800;color:#0b0a0f}
+  .ck-x{width:40px;height:40px;border-radius:999px;border:none;background:#f2f1f5;font-size:24px;line-height:1;cursor:pointer;color:#0b0a0f}
+  .ck-sub{margin:0 0 14px;color:#6e6a78;font-size:13.5px}
+  .ck-res{background:#f6f7fb;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:13.5px;color:#3a3742}
+  .ck-res div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+  .ck-res .tot{font-weight:800;color:#0b0a0f;font-size:15.5px;border-top:1px solid #e6e5ec;margin-top:6px;padding-top:8px}
+  .ck-res .dsc{color:var(--brand-d,#0d5cf0);font-weight:600}
+  .ck-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ck-f{display:flex;flex-direction:column;gap:5px;grid-column:span 2}
+  .ck-f.meia{grid-column:span 1}
+  .ck-f label{font-size:12.5px;font-weight:700;color:#3a3742}
+  .ck-f label i{font-style:normal;font-weight:500;color:#8b8794}
+  .ck-f input,.ck-f textarea{width:100%;height:46px;border:1.5px solid #e2e0e8;border-radius:11px;padding:0 12px;
+    font:inherit;font-size:16px;color:#0b0a0f;background:#fff}
+  .ck-f textarea{height:70px;padding:10px 12px;resize:vertical}
+  .ck-f input:focus,.ck-f textarea:focus{outline:none;border-color:var(--brand,#1565ff);box-shadow:0 0 0 3px rgba(21,101,255,.15)}
+  .ck-f.erro input{border-color:#d93636}
+  .ck-pag{grid-column:span 2;display:flex;align-items:center;gap:10px;padding:12px 14px;border:1.5px solid var(--brand,#1565ff);
+    border-radius:12px;font-size:13.5px;color:#0b0a0f;background:rgba(21,101,255,.05)}
+  .ck-pag b{font-weight:800}
+  .ck-msg{min-height:18px;margin:10px 0 0;color:#d93636;font-size:13px}
+  .ck-env{width:100%;height:54px;margin-top:6px;border:none;border-radius:999px;background:#1faa53;color:#fff;font:inherit;
+    font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 12px 26px -14px rgba(18,140,62,.9)}
+  .ck-env svg{width:21px;height:21px}
+  .ck-env:hover{background:#178f45}
+  .ck-nota{margin:10px 0 0;text-align:center;color:#6e6a78;font-size:12.5px}
+  </style>
+  <div class="ck-fundo" id="ckFundo" aria-hidden="true">
+    <form class="ck-cx" id="ckForm" role="dialog" aria-modal="true" aria-labelledby="ckTit" novalidate>
+      <div class="ck-hd"><h2 id="ckTit">Finalizar compra</h2><button type="button" class="ck-x" id="ckX" aria-label="Fechar">×</button></div>
+      <p class="ck-sub">Preencha os dados de entrega. O pedido completo vai para o nosso WhatsApp e confirmamos com você por lá.</p>
+      <div class="ck-res" id="ckRes"></div>
+      <div class="ck-g">
+        <div class="ck-f"><label for="ckNome">Nome completo</label><input id="ckNome" name="nome" autocomplete="name" required></div>
+        <div class="ck-f meia"><label for="ckCep">CEP</label><input id="ckCep" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required></div>
+        <div class="ck-f meia"><label for="ckNum">Número</label><input id="ckNum" name="numero" inputmode="numeric" required></div>
+        <div class="ck-f"><label for="ckRua">Rua / Avenida</label><input id="ckRua" name="rua" autocomplete="address-line1" required></div>
+        <div class="ck-f"><label for="ckComp">Complemento <i>(opcional)</i></label><input id="ckComp" name="complemento" autocomplete="address-line2"></div>
+        <div class="ck-f"><label for="ckBairro">Bairro</label><input id="ckBairro" name="bairro" required></div>
+        <div class="ck-f meia"><label for="ckCidade">Cidade</label><input id="ckCidade" name="cidade" autocomplete="address-level2" required></div>
+        <div class="ck-f meia"><label for="ckUf">Estado (UF)</label><input id="ckUf" name="uf" autocomplete="address-level1" maxlength="2" required></div>
+        <div class="ck-pag"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Pagamento via <b>PIX</b>. A chave é enviada no WhatsApp.</span></div>
+        <div class="ck-f"><label for="ckObs">Observação <i>(opcional)</i></label><textarea id="ckObs" name="obs"></textarea></div>
+      </div>
+      <p class="ck-msg" id="ckMsg" role="alert"></p>
+      <button type="submit" class="ck-env"><span class="ck-ico"></span>Enviar pedido pelo WhatsApp</button>
+      <p class="ck-nota">Frete grátis para todo o Brasil.</p>
+    </form>
+  </div>
+  <script>
+// Pedido pelo WhatsApp + carrinho que funciona sem servidor.
+(function(){
+  var ZAP='5519994633897';
+  var ICO='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zm8.4-18.2C18.1 1.3 15.2.1 12 .1 5.5.1.1 5.5.1 12c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.6c1.7.9 3.7 1.4 5.7 1.4 6.5 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.1-3.5-8.3z"/></svg>';
+  window.ZAP_ICO=ICO;
+  [].forEach.call(document.querySelectorAll('.ck-ico'),function(e){e.outerHTML=ICO});
+
+  function slug(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+  function centavos(t){var n=String(t||'').replace(/[^0-9,]/g,'').replace(',','.');return Math.round((parseFloat(n)||0)*100)}
+  function codigo(h){var n=7;for(var i=0;i<h.length;i++)n=(n*31+h.charCodeAt(i))%90000000;return String(10000000+n)}
+  var TAMS=['34','35','36','37','38','39','40','41','42','43','44','45'];
+  function marcaDoNome(nome){
+    if(/\bTN\b|Air Max|Air Force|Dunk/i.test(nome))return 'Nike';
+    var M=['Tesla','Stickers','Puma','Hocks','Mad Rats','Adidas','Vans','New Balance','Mizuno','Asics','Olympikus','Fila','Qix','DC Shoes','Converse','Lacoste','Reebok','Jordan'],n=slug(nome);
+    return M.filter(function(m){return n.indexOf(slug(m))>=0})[0]||'BOX MD SURF';
+  }
+
+  // ---- catálogo: banco quando ligado, senão os cards da própria vitrine ----
+  var memo=null;
+  function catalogoLocal(){
+    var vistos={},out=[];
+    [].forEach.call(document.querySelectorAll('#feats .prod, #feats2 .prod'),function(c){
+      var h=(c.getAttribute('data-vid')||'').split('::')[0];
+      if(!h||vistos[h])return;vistos[h]=1;
+      var t=((c.querySelector('h3')||{}).textContent||'').trim();
+      var pr=c.querySelector('.price'),de=pr&&pr.querySelector('s');
+      var img=c.querySelector('.ph img');
+      var por=pr?centavos(pr.firstChild.textContent):0,ant=de?centavos(de.textContent):0;
+      out.push({handle:h,title:t,brand:marcaDoNome(t),model:t,color:'',image:img?img.getAttribute('src'):'',
+        variants:TAMS.map(function(s){return {id:h+'::'+s,option:s,available:true,stock:1,priceCents:por,compareCents:ant}})});
+    });
+    if(out.length)memo=out;
+    return memo||out;
+  }
+  function usaBanco(){var d=window.MDSURF_DB;return !!(d&&d.list&&d.list.length)}
+  function produtos(){return usaBanco()?MDSURF_DB.list:catalogoLocal()}
+  function porHandle(h){return produtos().filter(function(p){return p.handle===h})[0]}
+  window.MDSURF_produto=porHandle;
+  // espera os cards existirem (a home monta a vitrine logo após abrir)
+  function pronto(){
+    return new Promise(function(ok){var n=0;(function t(){
+      if(produtos().length||n++>40)return ok();setTimeout(t,150)})()});
+  }
+
+  // ---- respostas locais para o carrinho e o "escolha o 2º par" ----
+  var fetchAntes=window.fetch;
+  function json(o){return new Response(JSON.stringify(o),{headers:{'Content-Type':'application/json'}})}
+  window.fetch=function(input,init){
+    var u=typeof input==='string'?input:(input&&input.url)||'';
+    var m=u.match(/^\/api\/(variants|combo)(?:\/modelo\/([^?]+))?(?:\?(.*))?$/);
+    if(!m)return fetchAntes(input,init);
+    var antes=window.MDSURF_DB&&MDSURF_DB.ready?MDSURF_DB.ready.catch(function(){}):Promise.resolve();
+    return antes.then(function(){
+      if(usaBanco())return fetchAntes(input,init);
+      return pronto().then(function(){
+        var q=new URLSearchParams(m[3]||''),lista=produtos();
+        var grupos={},ordem=[];
+        lista.forEach(function(p){var k=slug(p.brand);if(!grupos[k]){grupos[k]={key:k,title:p.brand,marca:p.brand,image:p.image,items:[]};ordem.push(grupos[k])}grupos[k].items.push(p)});
+        if(m[1]==='variants'){
+          var out=[];
+          (q.get('ids')||'').split(',').forEach(function(id){
+            var p=porHandle(id.split('::')[0]);
+            var v=p&&p.variants.filter(function(x){return x.id===id})[0];
+            if(v)out.push({id:v.id,priceCents:v.priceCents,compareCents:v.compareCents,title:p.title,
+              option:v.option,modelo:p.title,cor:p.color||'',image:p.image,handle:p.handle});
+          });
+          return json({variants:out});
+        }
+        if(!m[2])return json({modelos:ordem.map(function(g){return {key:g.key,title:g.title,marca:g.marca,image:g.image}})});
+        var g=grupos[decodeURIComponent(m[2])]||{title:'',items:[]};
+        var off=+q.get('offset')||0,lim=+q.get('limit')||18;
+        return json({title:g.title,total:g.items.length,cores:g.items.slice(off,off+lim).map(function(p){
+          return {handle:p.handle,cor:p.title,thumb:p.image,image:p.image,variants:p.variants}})});
+      });
+    });
+  };
+
+  // ---- texto do pedido ----
+  function brl(c){return (c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+  function linkProduto(h){return location.origin+location.pathname.replace(/index\.html$/,'')+'#produto/'+h}
+  function linhaItem(it,i){
+    var p=porHandle(it.handle)||{};
+    var l=['*'+(i+1)+'. '+(it.title||p.title||'')+'*'];
+    if(p.brand)l.push('Marca: '+p.brand);
+    if(p.model&&p.model!==(it.title||p.title))l.push('Modelo: '+p.model);
+    if(it.cor||p.color)l.push('Cor: '+(it.cor||p.color));
+    l.push('Tamanho: '+it.option);
+    l.push('Quantidade: '+(it.qty||1));
+    l.push('Valor: '+brl(it.priceCents*(it.qty||1)));
+    l.push('Cód.: '+codigo(it.handle||''));
+    l.push('Ver: '+linkProduto(it.handle||''));
+    return l.join('\n');
+  }
+  function abrirZap(txt){
+    var url='https://wa.me/'+ZAP+'?text='+encodeURIComponent(txt);
+    var w=window.open(url,'_blank','noopener');
+    if(!w)location.href=url;
+  }
+  window.MDSURF_pedidoTexto=function(itens,conta,cliente){
+    var t=[cliente?'Olá! Quero *finalizar a compra* deste pedido do site BOX MD SURF:':'Olá! Vim pelo site BOX MD SURF e quero fazer este pedido:',''];
+    itens.forEach(function(it,i){t.push(linhaItem(it,i));t.push('')});
+    t.push('Subtotal: '+brl(conta.subtotal));
+    if(conta.desconto>0)t.push('Desconto combo: - '+brl(conta.desconto));
+    t.push('*Total: '+brl(conta.total)+'*');
+    t.push('Frete: grátis');
+    t.push('Pagamento: PIX');
+    if(cliente){
+      t.push('','*Dados para entrega*');
+      t.push('Nome: '+cliente.nome);
+      t.push('Endereço: '+cliente.rua+', '+cliente.numero+(cliente.complemento?' - '+cliente.complemento:''));
+      t.push('Bairro: '+cliente.bairro);
+      t.push('Cidade: '+cliente.cidade+' - '+cliente.uf.toUpperCase());
+      t.push('CEP: '+cliente.cep);
+      if(cliente.obs)t.push('Observação: '+cliente.obs);
+    }
+    return t.join('\n');
+  };
+  window.MDSURF_zapItens=function(itens,conta){abrirZap(MDSURF_pedidoTexto(itens,conta,null))};
+
+  // ---- tela "Finalizar compra" ----
+  var fundo=document.getElementById('ckFundo'),form=document.getElementById('ckForm'),msg=document.getElementById('ckMsg');
+  var atual=null,focoAntes=null;
+  window.MDSURF_finalizar=function(itens,conta){
+    if(!itens||!itens.length)return;
+    atual={itens:itens,conta:conta};
+    document.getElementById('ckRes').innerHTML=itens.map(function(it){
+      return '<div><span>'+(it.qty||1)+'× '+String(it.title||'').replace(/[<>&]/g,'')+' · nº '+it.option+'</span><span>'+brl(it.priceCents*(it.qty||1))+'</span></div>'}).join('')+
+      (conta.desconto>0?'<div class="dsc"><span>Desconto combo</span><span>- '+brl(conta.desconto)+'</span></div>':'')+
+      '<div class="tot"><span>Total · frete grátis</span><span>'+brl(conta.total)+'</span></div>';
+    try{var s=JSON.parse(localStorage.getItem('mdsurf-entrega')||'null');
+      if(s)Object.keys(s).forEach(function(k){if(form.elements[k]&&!form.elements[k].value)form.elements[k].value=s[k]})}catch(e){}
+    msg.textContent='';
+    focoAntes=document.activeElement;
+    fundo.classList.add('on');fundo.setAttribute('aria-hidden','false');
+    setTimeout(function(){var n=document.getElementById('ckNome');if(n&&!n.value)n.focus()},60);
+  };
+  function fechar(){fundo.classList.remove('on');fundo.setAttribute('aria-hidden','true');if(focoAntes&&focoAntes.focus)focoAntes.focus()}
+  document.getElementById('ckX').addEventListener('click',fechar);
+  fundo.addEventListener('click',function(e){if(e.target===fundo)fechar()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&fundo.classList.contains('on'))fechar()});
+  // CEP: completa o endereço sozinho (ViaCEP, serviço público e gratuito)
+  var cep=document.getElementById('ckCep');
+  cep.addEventListener('input',function(){
+    var d=cep.value.replace(/\D/g,'').slice(0,8);
+    cep.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d;
+    if(d.length!==8)return;
+    fetch('https://viacep.com.br/ws/'+d+'/json/').then(function(r){return r.json()}).then(function(r){
+      if(!r||r.erro)return;
+      var f=form.elements;
+      if(r.logradouro)f.rua.value=r.logradouro;
+      if(r.bairro)f.bairro.value=r.bairro;
+      if(r.localidade)f.cidade.value=r.localidade;
+      if(r.uf)f.uf.value=r.uf;
+      f.numero.focus();
+    }).catch(function(){});
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var f=form.elements,c={},falta=null;
+    ['nome','cep','numero','rua','complemento','bairro','cidade','uf','obs'].forEach(function(k){c[k]=String(f[k].value||'').trim()});
+    [].forEach.call(form.querySelectorAll('.ck-f'),function(x){x.classList.remove('erro')});
+    ['nome','cep','rua','numero','bairro','cidade','uf'].forEach(function(k){
+      var ok=c[k]&&(k!=='cep'||c[k].replace(/\D/g,'').length===8)&&(k!=='uf'||c[k].length===2);
+      if(!ok){f[k].parentNode.classList.add('erro');if(!falta)falta=f[k]}
+    });
+    if(falta){msg.textContent='Preencha os campos destacados para enviar o pedido.';falta.focus();return}
+    try{var g={};['nome','cep','numero','rua','complemento','bairro','cidade','uf'].forEach(function(k){g[k]=c[k]});
+      localStorage.setItem('mdsurf-entrega',JSON.stringify(g))}catch(e){}
+    abrirZap(MDSURF_pedidoTexto(atual.itens,atual.conta,c));
+    fechar();
+  });
+})();
+  </script>
   <main class="pdp" id="pdp"></main>
   <div class="pdp-toast" id="pdpToast" role="status"><i>✓</i><span></span></div>
   <script>
@@ -4253,6 +4502,7 @@ function renderAtalhos(menu){
             (v.available?'':' disabled aria-label="'+esc(v.option)+' esgotado"')+'>'+esc(v.option)+'</button>'}).join('')+'</div>'+
           '<p class="pdp-aviso" id="pdpAviso"></p>'+
           '<button type="button" class="pdp-add" data-add>Adicionar ao carrinho →</button>'+
+          '<button type="button" class="pdp-zap" data-zap>'+(window.ZAP_ICO||'')+'Pedir pelo WhatsApp</button>'+
           '<ul class="pdp-van">'+
             '<li>'+I.frete+'Frete grátis para todo o Brasil</li>'+
             '<li>'+I.seguro+'Pagamento via PIX · ambiente seguro</li>'+
@@ -4315,11 +4565,20 @@ function renderAtalhos(menu){
       pdp.querySelector('.pdp-cont').textContent=(+mini.getAttribute('data-foto')+1)+'/'+fs.length;return}
     if(t.closest('#pdpFoto')){t.closest('#pdpFoto').classList.toggle('zoom');return}
     if(t.closest('[data-guia]')){document.getElementById('pdpMed').scrollIntoView({behavior:'smooth'});return}
+    if(t.closest('[data-zap]')){
+      if(!tam){document.getElementById('pdpAviso').textContent='Escolha a numeração para pedir pelo WhatsApp.';
+        document.getElementById('pdpTams').scrollIntoView({behavior:'smooth',block:'center'});return}
+      var pz=(window.MDSURF_produto&&MDSURF_produto(atual.handle))||{};
+      var vz=(pz.variants||[]).filter(function(v){return String(v.option)===String(tam)})[0]||{};
+      var cz=vz.priceCents||Math.round(num(atual.por)*100);
+      if(window.MDSURF_zapItens)MDSURF_zapItens([{handle:atual.handle,title:atual.nome,option:tam,qty:1,
+        priceCents:cz,cor:pz.color||''}],{subtotal:cz,desconto:0,total:cz});
+      return}
     if(t.closest('[data-add]')){
       if(!tam){document.getElementById('pdpAviso').textContent='Escolha a numeração para continuar.';
         document.getElementById('pdpTams').scrollIntoView({behavior:'smooth',block:'center'});return}
-      if(window.MDSURF_DB&&MDSURF_DB.byHandle[atual.handle]){
-        // Produto do banco: entra no carrinho de verdade, com a numeração escolhida.
+      if(atual&&atual.handle){
+        // Entra no carrinho de verdade, com a numeração escolhida.
         var vid=atual.handle+'::'+tam,cart=getCart();cart[vid]=(cart[vid]||0)+1;setCart(cart);refreshCart();
         fbTrack('AddToCart',vid);
         if(window.sacolaAbrir){fechar(true);window.sacolaAbrir('add')}
