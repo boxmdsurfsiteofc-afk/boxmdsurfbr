@@ -7,7 +7,7 @@
   var C = window.MDSURF_SUPABASE || {};
   if (!C.url || !C.anonKey || !window.fetch) return;
   var realFetch = window.fetch.bind(window);
-  var DB = window.MDSURF_DB = { list: [], byHandle: {} };
+  var DB = window.MDSURF_DB = { list: [], byHandle: {}, colecoes: [] };
 
   function slug(t) {
     return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -36,19 +36,34 @@
     return p;
   }
 
-  DB.ready = realFetch(C.url + '/rest/v1/products?published=eq.true' +
+  var HDR = /^sb_/.test(C.anonKey) ? { apikey: C.anonKey }
+    : { apikey: C.anonKey, Authorization: 'Bearer ' + C.anonKey };
+  // Vitrines montadas no painel. Sem a tabela (vitrines.sql não rodado) ou com
+  // erro, a home volta a separar por marca.
+  var vitrines = realFetch(C.url + '/rest/v1/collections?published=eq.true' +
+    '&select=slug,title,subtitle,destaque,sort_order,product_collections(position,products(slug))' +
+    '&order=sort_order.asc,created_at.asc', { headers: HDR, cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+
+  var catalogo = realFetch(C.url + '/rest/v1/products?published=eq.true' +
     '&select=slug,name,brand,model,category,color,price_cents,promo_price_cents,description,specs,' +
     'product_images(url,position,is_main),product_variants(size,stock)' +
     '&order=sort_order.asc,created_at.desc',
     // Chave nova (sb_publishable_...) vai só no apikey; a antiga (JWT) vai nos dois.
-    { headers: /^sb_/.test(C.anonKey) ? { apikey: C.anonKey }
-        : { apikey: C.anonKey, Authorization: 'Bearer ' + C.anonKey }, cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('catalogo ' + r.status); return r.json(); })
-    .then(function (rows) {
-      DB.list = rows.map(produto);
-      DB.list.forEach(function (p) { DB.byHandle[p.handle] = p; });
-      return DB;
-    });
+    { headers: HDR, cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('catalogo ' + r.status); return r.json(); });
+
+  DB.ready = Promise.all([catalogo, vitrines]).then(function (res) {
+    DB.list = res[0].map(produto);
+    DB.list.forEach(function (p) { DB.byHandle[p.handle] = p; });
+    DB.colecoes = (res[1] || []).map(function (c) {
+      var itens = (c.product_collections || []).filter(function (x) { return x.products && DB.byHandle[x.products.slug]; })
+        .sort(function (a, b) { return a.position - b.position; })
+        .map(function (x) { return DB.byHandle[x.products.slug]; });
+      return { handle: c.slug, title: c.title, subtitle: c.subtitle || '', destaque: !!c.destaque, products: itens };
+    }).filter(function (c) { return c.products.length; });
+    return DB;
+  });
   DB.ready.catch(function () {});
 
   function grupos(chave) {
@@ -65,6 +80,15 @@
     home: function () {
       if (!DB.list.length) throw new Error('catalogo vazio');
       var marcas = grupos('brand');
+      var cols = DB.colecoes, dest = cols.filter(function (c) { return c.destaque; })[0];
+      if (cols.length) return {
+        menu: marcas.map(function (g) { return { title: g.title, handle: g.handle, total: g.items.length }; }),
+        destaque: dest ? { title: dest.title, subtitle: dest.subtitle, href: '#colecao/todos', botao: 'Ver todos',
+          products: dest.products } : null,
+        sections: cols.filter(function (c) { return c !== dest; }).map(function (c) {
+          return { title: c.title, handle: c.handle, total: c.products.length, products: c.products };
+        })
+      };
       return {
         menu: marcas.map(function (g) {
           return { title: g.title, handle: g.handle, total: g.items.length,

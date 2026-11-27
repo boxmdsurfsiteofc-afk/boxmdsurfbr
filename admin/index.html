@@ -120,6 +120,33 @@ h2{font-size:17px;margin:0 0 12px}
 @media(min-width:600px){.dlg{align-items:center}}
 .off{position:fixed;top:0;left:0;right:0;z-index:70;background:var(--warn);color:#fff;text-align:center;font-size:13.5px;font-weight:700;
   padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+.abas{position:sticky;top:60px;z-index:19;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#030814;padding:0 14px 10px}
+.abas a{min-height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#aeb6c8;font-weight:700;
+  text-decoration:none;font-size:14.5px;border:1.5px solid rgba(255,255,255,.14)}
+.abas a.on{background:#fff;color:var(--ink);border-color:#fff}
+.vc{display:grid;grid-template-columns:44px 1fr;gap:10px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.vc .ord{display:grid;gap:4px}
+.vc .ord button{height:36px;border:1.5px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:15px}
+.vc .ord button:disabled{opacity:.3}
+.vc h3{font-size:15px;margin:0 0 2px;overflow-wrap:anywhere}
+.vc .thumbs{display:flex;gap:4px;margin-top:8px;overflow:hidden}
+.vc .thumbs img{width:38px;height:38px;border-radius:7px;object-fit:cover;flex:none;background:#eef1f7}
+.vc .acoes{grid-column:1/-1}
+@media(min-width:700px){.vc{grid-template-columns:44px 1fr auto;align-items:center}.vc .acoes{grid-column:auto}}
+.tag.dst{background:#fff1d6;color:#8a5300}
+.pk{display:grid;gap:8px;margin-top:10px}
+.pk-l{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 6px}
+.pk-l img,.pk-l .sem{width:48px;height:48px;border-radius:8px;object-fit:cover;background:#eef1f7}
+.pk-l b{font-size:13.5px;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.pk-l small{display:block;color:var(--soft);font-size:12px}
+.pk-l .bts{display:flex;gap:4px}
+.pk-l .bts button{width:40px;height:40px;border:1.5px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-size:16px}
+.pk-l .bts button:disabled{opacity:.3}
+.pk-l .bts .add{background:var(--brand);border-color:var(--brand);color:#fff;font-size:20px}
+.pk-l.oc{opacity:.55}
+.vchips{display:flex;flex-wrap:wrap;gap:8px}
+.vchip{min-height:44px;padding:0 14px;border:1.5px solid var(--line);background:#fff;border-radius:999px;font-weight:700;cursor:pointer}
+.vchip.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .carr{display:grid;place-items:center;min-height:60vh;color:var(--soft)}
 .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:g .7s linear infinite}
 @keyframes g{to{transform:rotate(360deg)}}
@@ -165,6 +192,7 @@ h2{font-size:17px;margin:0 0 12px}
     <h1 id="topTit">Produtos</h1>
     <button class="btn btn-t" id="btSair" type="button">Sair</button>
   </header>
+  <nav class="abas" id="abas"><a href="#" data-aba="produtos" class="on">Produtos</a><a href="#vitrines" data-aba="vitrines">Vitrines</a></nav>
 
   <main class="wrap" id="vLista">
     <div class="stats">
@@ -181,6 +209,41 @@ h2{font-size:17px;margin:0 0 12px}
       <button class="btn btn-g btn-w" id="btMigrar" type="button">Importar produtos da loja</button>
       <p class="muted" id="migrarSt" style="margin-bottom:0"></p>
     </div>
+  </main>
+
+  <main class="wrap" id="vVit" hidden>
+    <p class="muted" style="margin-top:0">As vitrines aparecem na página inicial da loja, nesta ordem. A marcada como <b>Destaque</b> vai no topo, no painel colorido.</p>
+    <a class="btn btn-p novo" href="#vitrine/nova">＋ Nova vitrine</a>
+    <div class="lista" id="vitLista"></div>
+    <div class="card" id="vitSemTabela" hidden><b>Falta ativar as vitrines no banco.</b>
+      <p class="muted" style="margin-bottom:0">Rode o arquivo <code>supabase/vitrines.sql</code> no SQL Editor do Supabase e recarregue esta página.</p></div>
+  </main>
+
+  <main class="wrap" id="vVitForm" hidden>
+    <form id="fVit" novalidate>
+      <div class="card sec">
+        <h2>Vitrine</h2>
+        <div class="f"><label class="req" for="vTit">Nome da vitrine</label><input class="in" id="vTit" maxlength="60" autocomplete="off" placeholder="Ex.: Lançamentos, Promoção, Mais Vendidos"></div>
+        <div class="f"><label for="vSub">Frase abaixo do nome</label><input class="in" id="vSub" maxlength="120" autocomplete="off"><small>Opcional. Aparece só na vitrine de destaque.</small></div>
+        <div class="switch"><span><b>Destaque</b><br><small class="muted">Painel colorido no topo da loja (só uma vitrine pode ser)</small></span><input type="checkbox" id="vDest" aria-label="Destaque"></div>
+        <div class="switch"><span><b>Visível na loja</b><br><small class="muted" id="vPubTx">Aparece para os clientes</small></span><input type="checkbox" id="vPub" checked aria-label="Visível na loja"></div>
+      </div>
+      <div class="card sec">
+        <h2>Tênis nesta vitrine <span class="muted" id="vQtd"></span></h2>
+        <div class="pk" id="vSel"></div>
+      </div>
+      <div class="card sec">
+        <h2>Adicionar tênis</h2>
+        <input class="in" id="vBusca" type="search" placeholder="Buscar por nome ou marca" autocomplete="off" aria-label="Buscar tênis para adicionar">
+        <div class="pk" id="vDisp"></div>
+      </div>
+      <div class="barra">
+        <div class="in2">
+          <button class="btn btn-g" type="button" id="vCancelar">Cancelar</button>
+          <button class="btn btn-p" type="submit">Salvar vitrine</button>
+        </div>
+      </div>
+    </form>
   </main>
 
   <main class="wrap" id="vForm" hidden>
@@ -231,6 +294,12 @@ h2{font-size:17px;margin:0 0 12px}
         <h2>Detalhes</h2>
         <div class="f"><label for="pDesc">Descrição</label><textarea class="in" id="pDesc" name="description" maxlength="3000"></textarea></div>
         <div class="f"><label for="pSpecs">Especificações</label><textarea class="in" id="pSpecs" name="specs" maxlength="3000" placeholder="Material: Couro sintético&#10;Solado: Borracha&#10;Peso: 380 g"></textarea><small>Uma por linha, no formato Nome: valor.</small></div>
+      </div>
+
+      <div class="card sec" id="secVits">
+        <h2>Vitrines</h2>
+        <div class="vchips" id="pVits"></div>
+        <small class="muted" style="display:block;margin-top:8px">Toque para escolher em quais vitrines da página inicial este tênis aparece. Ele sempre aparece no menu da marca e em "Todos os tênis".</small>
       </div>
 
       <div class="card sec">
@@ -355,13 +424,26 @@ async function carregar(){
   var r=await sb.from('products').select(SEL).order('sort_order').order('created_at',{ascending:false});
   if(r.error){toast(erroTx(r.error),'e');return}
   produtos=r.data||[];
+  await carregarVits();
   var marcas={},modelos={},cats={'Tênis':1};
   produtos.forEach(function(p){marcas[p.brand]=1;if(p.model)modelos[p.model]=1;cats[p.category]=1});
   $('#lMarcas').innerHTML=Object.keys(marcas).sort().map(function(m){return '<option value="'+esc(m)+'">'}).join('');
   $('#lModelos').innerHTML=Object.keys(modelos).sort().map(function(m){return '<option value="'+esc(m)+'">'}).join('');
   $('#lCats').innerHTML=Object.keys(cats).sort().map(function(m){return '<option value="'+esc(m)+'">'}).join('');
-  pintarLista();
+  pintarLista();pintarVits();
 }
+// ---------- vitrines ----------
+var colecoes=[],temVitrines=true;
+async function carregarVits(){
+  var r=await sb.from('collections').select('id,slug,title,subtitle,destaque,published,sort_order,product_collections(product_id,position)')
+    .order('sort_order').order('created_at');
+  if(r.error){colecoes=[];temVitrines=false;return}
+  temVitrines=true;colecoes=r.data||[];
+  colecoes.forEach(function(c){c.itens=(c.product_collections||[]).slice().sort(function(a,b){return a.position-b.position})
+    .map(function(x){return x.product_id}).filter(function(id){return porId(id)})});
+}
+function porId(id){return produtos.filter(function(p){return p.id===id})[0]}
+function vitsDe(p){return colecoes.filter(function(c){return c.itens.indexOf(p.id)>=0})}
 function estoque(p){return (p.product_variants||[]).reduce(function(s,v){return s+v.stock},0)}
 function capa(p){var im=(p.product_images||[]).slice().sort(function(a,b){return (b.is_main-a.is_main)||(a.position-b.position)})[0];return im&&im.url}
 function pintarLista(){
@@ -376,7 +458,8 @@ function pintarLista(){
       '<div><h3>'+esc(p.name)+'</h3><div class="mt">'+esc(p.brand)+(p.model?' · '+esc(p.model):'')+'</div>'+
         '<div class="pr">'+brl(preco)+(p.promo_price_cents?'<s>'+brl(p.price_cents)+'</s>':'')+'</div>'+
         '<div class="tags"><span class="tag '+(p.published?'pub':'')+'">'+(p.published?'Publicado':'Oculto')+'</span>'+
-        '<span class="tag '+(est?'':'esg')+'">'+(est?est+' em estoque':'Esgotado')+'</span></div></div>'+
+        '<span class="tag '+(est?'':'esg')+'">'+(est?est+' em estoque':'Esgotado')+'</span>'+
+        vitsDe(p).map(function(c){return '<span class="tag">'+esc(c.title)+'</span>'}).join('')+'</div></div>'+
       '<div class="acoes"><a class="btn btn-g" href="#editar/'+p.id+'">Editar</a>'+
         '<button class="btn btn-g" type="button" data-pub>'+(p.published?'Ocultar':'Publicar')+'</button>'+
         '<button class="btn btn-d" type="button" data-del>Excluir</button></div></article>';
@@ -403,15 +486,22 @@ $('#lista').addEventListener('click',async function(e){
 });
 
 // ---------- rotas ----------
+function mostra(v){['#vLista','#vForm','#vVit','#vVitForm'].forEach(function(s){$(s).hidden=s!==v});
+  var vit=v==='#vVit'||v==='#vVitForm';
+  [].forEach.call(document.querySelectorAll('#abas a'),function(a){a.classList.toggle('on',(a.dataset.aba==='vitrines')===vit)});
+  window.scrollTo(0,0)}
 function rota(){
   if($('#vApp').hidden)return;
-  var m=location.hash.match(/^#editar\/(.+)$/);
+  var m=location.hash.match(/^#editar\/(.+)$/),v=location.hash.match(/^#vitrine\/(.+)$/);
   if(location.hash==='#novo')abrirForm(null);
   else if(m){var p=produtos.filter(function(x){return x.id===m[1]})[0];if(p)abrirForm(p);else{location.hash='';toast('Produto não encontrado.','e')}}
-  else{$('#vForm').hidden=true;$('#vLista').hidden=false;$('#topTit').textContent='Produtos';window.scrollTo(0,0)}
+  else if(location.hash==='#vitrines'){mostra('#vVit');$('#topTit').textContent='Vitrines'}
+  else if(v){var c=v[1]==='nova'?null:colecoes.filter(function(x){return x.id===v[1]})[0];
+    if(v[1]!=='nova'&&!c){location.hash='#vitrines';toast('Vitrine não encontrada.','e')}else abrirVit(c)}
+  else{mostra('#vLista');$('#topTit').textContent='Produtos'}
 }
 window.addEventListener('hashchange',async function(){
-  if(sujo&&!/^#(novo|editar)/.test(location.hash)){if(!(await confirmar('Sair sem salvar as alterações?','Sair'))){history.pushState(null,'',ultimoHash);return}sujo=false}
+  if(sujo&&!/^#(novo|editar|vitrine\/)/.test(location.hash)){if(!(await confirmar('Sair sem salvar as alterações?','Sair'))){history.pushState(null,'',ultimoHash);return}sujo=false}
   ultimoHash=location.hash;rota()});
 var ultimoHash=location.hash;
 
@@ -421,7 +511,8 @@ var F={name:'#pNome',brand:'#pMarca',model:'#pModelo',category:'#pCat',color:'#p
 
 function abrirForm(p){
   atual=p;removidas=[];sujo=false;limparErros();
-  $('#vLista').hidden=true;$('#vForm').hidden=false;$('#topTit').textContent=p?'Editar produto':'Novo produto';
+  mostra('#vForm');$('#topTit').textContent=p?'Editar produto':'Novo produto';
+  pVits=p?vitsDe(p).map(function(c){return c.id}):[];pintarPVits();
   var v=p?{name:p.name,brand:p.brand,model:p.model,category:p.category,color:p.color,price:reais(p.price_cents),
     promo:reais(p.promo_price_cents),description:p.description,specs:p.specs,published:p.published}:{category:'Tênis',published:true};
   tams={};fotos=[];
@@ -436,6 +527,15 @@ function abrirForm(p){
   $('#pPub').checked=v.published!==false;pubTx();
   pintarTams();pintarFotos();$('#prog').hidden=true;window.scrollTo(0,0);
 }
+// vitrines do produto
+var pVits=[];
+function pintarPVits(){
+  $('#secVits').hidden=!temVitrines||!colecoes.length;
+  $('#pVits').innerHTML=colecoes.map(function(c){var on=pVits.indexOf(c.id)>=0;
+    return '<button type="button" class="vchip'+(on?' on':'')+'" data-v="'+c.id+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(c.title)+'</button>'}).join('');
+}
+$('#pVits').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;var id=b.dataset.v,i=pVits.indexOf(id);
+  if(i>=0)pVits.splice(i,1);else pVits.push(id);sujo=true;pintarPVits()});
 function lerRasc(){try{return JSON.parse(localStorage.getItem(RASC)||'null')}catch(e){return null}}
 function salvarRasc(){if(atual)return;try{var v={};Object.keys(F).forEach(function(k){v[k]=$(F[k]).value});v.published=$('#pPub').checked;
   localStorage.setItem(RASC,JSON.stringify({v:v,tams:tams}))}catch(e){}}
@@ -574,6 +674,8 @@ $('#fProd').addEventListener('submit',async function(e){
       images:fotos.map(function(x){return {url:x.url,path:x.path||'',main:!!x.main}})};
     var s=await sb.rpc('admin_save_product',{payload:payload});
     if(s.error)throw s.error;
+    if(temVitrines&&colecoes.length){var sv=await sb.rpc('admin_set_product_collections',{pid:s.data,ids:pVits});
+      if(sv.error)toast('Produto salvo, mas as vitrines não foram atualizadas: '+erroTx(sv.error),'e')}
     bi.style.width='100%';
     if(removidas.length)sb.storage.from(BUCKET).remove(removidas);
     apagarRasc();sujo=false;salvando=false;
@@ -581,6 +683,100 @@ $('#fProd').addEventListener('submit',async function(e){
     await carregar();location.hash='';
   }catch(err){toast(erroTx(err),'e')}
   finally{salvando=false;trava(f,false);$('#btCancelar').disabled=false;setTimeout(function(){bar.hidden=true;bi.style.width='0'},600)}
+});
+
+// ---------- lista de vitrines ----------
+function pintarVits(){
+  $('#vitSemTabela').hidden=temVitrines;
+  $('#vitLista').innerHTML=!temVitrines?'':colecoes.length?colecoes.map(function(c,i){
+    var th=c.itens.slice(0,8).map(function(id){var im=capa(porId(id));return im?'<img src="'+esc(im)+'" alt="" loading="lazy">':''}).join('');
+    return '<article class="vc" data-id="'+c.id+'">'+
+      '<div class="ord"><button type="button" data-vk="up" aria-label="Subir"'+(i?'':' disabled')+'>↑</button>'+
+        '<button type="button" data-vk="dn" aria-label="Descer"'+(i<colecoes.length-1?'':' disabled')+'>↓</button></div>'+
+      '<div><h3>'+esc(c.title)+'</h3><div class="muted" style="font-size:12.5px">'+c.itens.length+' tênis</div>'+
+        '<div class="tags">'+(c.destaque?'<span class="tag dst">★ Destaque</span>':'')+
+        '<span class="tag '+(c.published?'pub':'')+'">'+(c.published?'Visível':'Oculta')+'</span></div>'+
+        (th?'<div class="thumbs">'+th+'</div>':'')+'</div>'+
+      '<div class="acoes"><a class="btn btn-g" href="#vitrine/'+c.id+'">Editar</a>'+
+        '<button class="btn btn-g" type="button" data-vk="pub">'+(c.published?'Ocultar':'Mostrar')+'</button>'+
+        '<button class="btn btn-d" type="button" data-vk="del">Excluir</button></div></article>'}).join('')
+    :'<div class="card vazio muted">Nenhuma vitrine ainda. Crie a primeira.</div>';
+}
+$('#vitLista').addEventListener('click',async function(e){
+  var b=e.target.closest('[data-vk]');if(!b||b.disabled)return;
+  var card=b.closest('.vc'),i=colecoes.findIndex(function(x){return x.id===card.dataset.id}),c=colecoes[i];if(!c)return;
+  var k=b.dataset.vk,r;
+  if(k==='up'||k==='dn'){var j=k==='up'?i-1:i+1;if(j<0||j>=colecoes.length)return;
+    colecoes.splice(j,0,colecoes.splice(i,1)[0]);pintarVits();
+    var res=await Promise.all(colecoes.map(function(x,n){if(x.sort_order===n)return null;x.sort_order=n;
+      return sb.from('collections').update({sort_order:n}).eq('id',x.id)}));
+    if(res.some(function(x){return x&&x.error})){toast('Não foi possível salvar a nova ordem.','e');await carregar()}
+    return}
+  if(k==='pub'){b.disabled=true;r=await sb.from('collections').update({published:!c.published}).eq('id',c.id);b.disabled=false;
+    if(r.error){toast(erroTx(r.error),'e');return}
+    c.published=!c.published;pintarVits();toast(c.published?'Vitrine visível na loja.':'Vitrine ocultada da loja.','s');return}
+  if(k==='del'){
+    if(!(await confirmar('Excluir a vitrine "'+c.title+'"? Os tênis continuam cadastrados, só saem desta vitrine.','Excluir')))return;
+    b.disabled=true;r=await sb.from('collections').delete().eq('id',c.id);
+    if(r.error){b.disabled=false;toast(erroTx(r.error),'e');return}
+    colecoes.splice(i,1);pintarVits();pintarLista();toast('Vitrine excluída.','s')}
+});
+
+// ---------- formulário de vitrine ----------
+var vAtual=null,vItens=[];
+function abrirVit(c){
+  vAtual=c;vItens=c?c.itens.slice():[];sujo=false;
+  mostra('#vVitForm');$('#topTit').textContent=c?'Editar vitrine':'Nova vitrine';
+  $('#vTit').value=c?c.title:'';$('#vSub').value=c?(c.subtitle||''):'';
+  $('#vDest').checked=c?!!c.destaque:false;$('#vPub').checked=c?c.published!==false:true;vPubTx();
+  $('#vBusca').value='';$('#vTit').classList.remove('bad');pintarPick();
+}
+function vPubTx(){$('#vPubTx').textContent=$('#vPub').checked?'Aparece para os clientes':'Oculta: só aparece aqui no painel'}
+$('#vPub').addEventListener('change',vPubTx);
+function linhaPk(p,i,sel){
+  var im=capa(p);
+  return '<div class="pk-l'+(p.published?'':' oc')+'">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'<div class="sem"></div>')+
+    '<div><b>'+esc(p.name)+'</b><small>'+esc(p.brand)+(p.published?'':' · oculto na loja')+'</small></div>'+
+    '<div class="bts">'+(sel
+      ?'<button type="button" data-pk="up" data-i="'+i+'" aria-label="Subir"'+(i?'':' disabled')+'>↑</button>'+
+       '<button type="button" data-pk="dn" data-i="'+i+'" aria-label="Descer"'+(i<vItens.length-1?'':' disabled')+'>↓</button>'+
+       '<button type="button" data-pk="rm" data-i="'+i+'" aria-label="Tirar da vitrine">×</button>'
+      :'<button type="button" class="add" data-add="'+p.id+'" aria-label="Adicionar à vitrine">＋</button>')+'</div></div>';
+}
+function dispPick(){var q=norm($('#vBusca').value);
+  return produtos.filter(function(p){return vItens.indexOf(p.id)<0&&(!q||norm([p.name,p.brand,p.model,p.color].join(' ')).indexOf(q)>=0)})}
+function pintarPick(){
+  $('#vQtd').textContent='('+vItens.length+')';
+  $('#vSel').innerHTML=vItens.length?vItens.map(function(id,i){return linhaPk(porId(id),i,true)}).join('')
+    :'<p class="muted" style="margin:0">Nenhum tênis ainda. Adicione abaixo.</p>';
+  var d=dispPick(),q=$('#vBusca').value.trim();
+  $('#vDisp').innerHTML=(q&&d.length>1?'<button type="button" class="btn btn-g btn-w" data-addall>＋ Adicionar todos os '+d.length+' resultados</button>':'')+
+    (d.length?d.map(function(p){return linhaPk(p,-1,false)}).join('')
+      :'<p class="muted" style="margin:0">'+(q?'Nenhum tênis encontrado.':'Todos os tênis já estão nesta vitrine.')+'</p>');
+}
+$('#vBusca').addEventListener('input',pintarPick);
+$('#vSel').addEventListener('click',function(e){var b=e.target.closest('[data-pk]');if(!b||b.disabled)return;var i=+b.dataset.i,k=b.dataset.pk;
+  if(k==='up'&&i>0)vItens.splice(i-1,0,vItens.splice(i,1)[0]);
+  if(k==='dn'&&i<vItens.length-1)vItens.splice(i+1,0,vItens.splice(i,1)[0]);
+  if(k==='rm')vItens.splice(i,1);
+  sujo=true;pintarPick()});
+$('#vDisp').addEventListener('click',function(e){
+  if(e.target.closest('[data-addall]')){dispPick().forEach(function(p){vItens.push(p.id)});sujo=true;pintarPick();return}
+  var b=e.target.closest('[data-add]');if(!b)return;vItens.push(b.dataset.add);sujo=true;pintarPick()});
+$('#fVit').addEventListener('input',function(e){if(e.target.id!=='vBusca')sujo=true});
+$('#vCancelar').addEventListener('click',function(){location.hash='#vitrines'});
+$('#fVit').addEventListener('submit',async function(e){
+  e.preventDefault();var f=this;if(f.dataset.on)return;
+  var t=$('#vTit').value.trim();$('#vTit').classList.toggle('bad',!t);
+  if(!t){$('#vTit').focus();toast('Dê um nome para a vitrine.','e');return}
+  if(!navigator.onLine){toast('Sem conexão. Tente de novo.','e');return}
+  f.dataset.on=1;trava(f,true,'Salvando…');
+  try{var r=await sb.rpc('admin_save_collection',{payload:{id:vAtual?vAtual.id:null,slug:slug(t),title:t,
+      subtitle:$('#vSub').value.trim(),destaque:$('#vDest').checked,published:$('#vPub').checked,products:vItens}});
+    if(r.error)throw r.error;
+    sujo=false;toast(vAtual?'Vitrine atualizada.':'Vitrine criada.','s');await carregar();location.hash='#vitrines'}
+  catch(err){toast(erroTx(err),'e')}
+  finally{delete f.dataset.on;trava(f,false)}
 });
 
 // ---------- importar produtos atuais da loja ----------

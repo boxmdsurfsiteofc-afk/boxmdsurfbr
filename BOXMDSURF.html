@@ -1580,12 +1580,12 @@
   <section class="hero-legado hero-cs" id="hero" aria-roledescription="carrossel" aria-label="Destaques">
     <div class="hero-trilho" id="heroTrilho">
       <div class="hero-slide" aria-label="1 de 2">
-        <a class="hero-cs-link" href="#colecao/mais-vendidos">
+        <a class="hero-cs-link" href="#colecao/todos">
           <img src="./LOJATENISLAYOUTPARACRIÇÃODOCLIENTE_files/boxmd-rotativo-1.webp" width="1672" height="941" fetchpriority="high" decoding="async" alt="Black Friday BOX MD SURF: 1 par por R$ 149,90 ou 2 pares por R$ 289,90, válido para todos os modelos. Toque para montar seu combo">
         </a>
       </div>
       <div class="hero-slide" aria-label="2 de 2">
-        <a class="hero-cs-link" href="#colecao/mais-vendidos">
+        <a class="hero-cs-link" href="#colecao/todos">
           <img src="./LOJATENISLAYOUTPARACRIÇÃODOCLIENTE_files/boxmd-rotativo-2.webp" width="1672" height="941" loading="lazy" decoding="async" alt="Seu estilo começa aqui. BOX MD SURF: 1 par por R$ 149,90 ou 2 pares por R$ 289,90. Toque para consultar os modelos">
         </a>
       </div>
@@ -4062,12 +4062,21 @@ function renderAtalhos(menu){
     return out.sort(function(a,b){return b.total-a.total||a.title.localeCompare(b.title)});
   }
   var TODOS={'mais-vendidos':1,'todos':1,'tenis':1,'todos-os-tenis':1};
+  // Vitrine criada no painel (Mais Vendidos, etc.): os tênis dela, na ordem dela.
+  function colecaoDB(h){
+    var d=window.MDSURF_DB;if(!d||!d.colecoes||!d.list||!d.list.length)return null;
+    return d.colecoes.filter(function(c){return c.handle===h})[0]||null;
+  }
   function filtra(lista,h){
+    var c=colecaoDB(h);
+    if(c){var m={};lista.forEach(function(p){m[p.handle]=p});
+      return c.products.map(function(p){return m[p.handle]}).filter(Boolean)}
     if(TODOS[h])return lista;
     return lista.filter(function(p){
       return slug(p.brand)===h||slug(p.model)===h||slug(p.title).indexOf(h)>=0});
   }
   function tituloDe(lista,h){
+    var c=colecaoDB(h);if(c)return c.title;
     if(h==='mais-vendidos')return 'Todos os tênis';
     if(TODOS[h])return 'Todos os tênis';
     var b=marcas(lista).filter(function(x){return x.handle===h})[0];
