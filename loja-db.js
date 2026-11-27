@@ -40,7 +40,9 @@
     '&select=slug,name,brand,model,category,color,price_cents,promo_price_cents,description,specs,' +
     'product_images(url,position,is_main),product_variants(size,stock)' +
     '&order=sort_order.asc,created_at.desc',
-    { headers: { apikey: C.anonKey, Authorization: 'Bearer ' + C.anonKey }, cache: 'no-store' })
+    // Chave nova (sb_publishable_...) vai só no apikey; a antiga (JWT) vai nos dois.
+    { headers: /^sb_/.test(C.anonKey) ? { apikey: C.anonKey }
+        : { apikey: C.anonKey, Authorization: 'Bearer ' + C.anonKey }, cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('catalogo ' + r.status); return r.json(); })
     .then(function (rows) {
       DB.list = rows.map(produto);

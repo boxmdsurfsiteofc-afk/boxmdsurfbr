@@ -1,10 +1,11 @@
--- Autoriza o único administrador do painel BOX MD SURF.
--- Antes: Authentication > Users > Add user com este e-mail (marque "Auto Confirm User").
+-- Autoriza os administradores do painel BOX MD SURF.
+-- Antes: Authentication > Users > Add user com cada e-mail (marque "Auto Confirm User").
 -- Depois: rode este arquivo no SQL Editor.
 
 insert into public.admins (user_id, email)
-select id, email from auth.users where lower(email) = 'boxmdsurfsite@gmail.com'
+select id, email from auth.users
+where lower(email) in ('boxmdsurfsite@gmail.com', 'boxmdsurfsiteofc@gmail.com')
 on conflict (user_id) do nothing;
 
--- Conferência: deve listar exatamente 1 linha, com este e-mail.
+-- Conferência: deve listar os 2 e-mails acima, e nenhum outro.
 select a.email, a.created_at from public.admins a;

@@ -92,6 +92,13 @@ alter table public.products         enable row level security;
 alter table public.product_images   enable row level security;
 alter table public.product_variants enable row level security;
 
+-- Acesso pela API (projetos novos não liberam sozinhos). Quem decide o que cada
+-- um enxerga ou altera continua sendo a RLS abaixo: anon só lê o publicado.
+grant usage on schema public to anon, authenticated;
+grant select on public.products, public.product_images, public.product_variants to anon, authenticated;
+grant insert, update, delete on public.products, public.product_images, public.product_variants to authenticated;
+grant select on public.admins to authenticated;
+
 drop policy if exists "ler produtos" on public.products;
 create policy "ler produtos" on public.products for select
   using (published or public.is_admin());
