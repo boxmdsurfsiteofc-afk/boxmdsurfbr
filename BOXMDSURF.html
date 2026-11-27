@@ -3041,8 +3041,7 @@ function renderMenu(menu){
         ? '<p class="sac-min">Pedido mínimo de <b>'+money(MIN_PEDIDO)+'</b> — '+
             'faltam <b>'+money(faltaMin)+'</b></p>'+
           '<span class="sac-go sac-go--off" aria-disabled="true">FALTAM '+money(faltaMin).toUpperCase()+'</span>'
-        : '<button type="button" class="sac-go" id="sacGo">FINALIZAR COMPRA — <span id="sacGoV">'+money(tot)+'</span>'+
-            '<i class="sac-ar" aria-hidden="true">→</i></button>'+
+        : '<button type="button" class="sac-go sac-go--breve" id="sacGo" disabled aria-disabled="true">FINALIZAR COMPRA · EM BREVE</button>'+
           '<button type="button" class="sac-zap" id="sacZap">'+(window.ZAP_ICO||'')+'Enviar pedido pelo WhatsApp</button>')+
       (TEM_FRETE_GRATIS?'<p class="sac-frete">'+SVG_TRUCK+'Frete grátis para todo o Brasil</p>':'')+
       '<p class="sac-seg">'+SVG_LOCK+((window.__CFG||{}).cartao?'PIX ou cartão':'Pagamento via PIX')+' · ambiente seguro</p>';
@@ -4175,6 +4174,8 @@ function renderAtalhos(menu){
   .pdp-zap:hover,.sac-zap:hover{background:#1faa53;color:#fff}
   .pdp-zap:active,.sac-zap:active{transform:scale(.98)}
   button.sac-go{border:none;font:inherit;cursor:pointer}
+  /* Finalizar compra ainda não disponível: botão cinza, sem ação. */
+  .sac-go.sac-go--breve,.sac-go.sac-go--breve:hover{background:#d9d8de;color:#7d7a86;box-shadow:none;cursor:not-allowed;transform:none}
   .ck-fundo{position:fixed;inset:0;z-index:200;background:rgba(11,10,15,.55);display:none;
     align-items:flex-end;justify-content:center}
   .ck-fundo.on{display:flex}
