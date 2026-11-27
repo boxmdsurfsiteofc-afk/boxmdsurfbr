@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#030814">
+<title>Painel BOX MD SURF</title>
+<link rel="icon" href="../LOJATENISLAYOUTPARACRIÇÃODOCLIENTE_files/boxmd-icone.png" type="image/png">
+<style>
+:root{--brand:#1565ff;--brand-d:#0d4fd6;--volt:#22c3ff;--ink:#0b0a0f;--soft:#6e6a78;--line:#e6e8ef;
+  --bg:#f4f6fb;--card:#fff;--ok:#12a150;--warn:#d97706;--err:#d93636;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+  min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:#030814;color:#fff;display:flex;align-items:center;gap:10px;
+  padding:calc(8px + env(safe-area-inset-top)) 14px 8px;min-height:60px}
+.top img{height:44px;width:auto}
+.top h1{font-size:15px;margin:0;flex:1;font-weight:700;letter-spacing:.02em}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+.btn{min-height:46px;border:0;border-radius:12px;padding:0 18px;font-weight:700;cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:filter .15s,opacity .15s}
+.btn:active{filter:brightness(.92)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-p{background:var(--brand);color:#fff}
+.btn-g{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn-d{background:#fff;color:var(--err);border:1.5px solid #f3c9c9}
+.btn-t{background:none;color:#fff;border:1.5px solid rgba(255,255,255,.25);min-height:44px;padding:0 14px}
+.btn-w{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.req::after{content:' *';color:var(--err)}
+.in{width:100%;min-height:48px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+textarea.in{min-height:96px;resize:vertical}
+.in:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(21,101,255,.15)}
+.in.bad{border-color:var(--err)}
+.f{margin-bottom:14px}
+.f small{display:block;color:var(--soft);font-size:12.5px;margin-top:5px}
+.f .er{color:var(--err);font-size:13px;margin-top:5px;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:359px){.row2{grid-template-columns:1fr}}
+.muted{color:var(--soft)}
+h2{font-size:17px;margin:0 0 12px}
+/* login */
+.auth{max-width:400px;margin:8vh auto 0;padding:0 16px}
+.auth .logo{width:150px;margin:0 auto 18px}
+.auth h2{text-align:center}
+.link{background:none;border:0;color:var(--brand);font-weight:600;cursor:pointer;min-height:44px;padding:0 6px}
+.msg{padding:12px 14px;border-radius:12px;font-size:14px;margin:0 0 14px}
+.msg.e{background:#fdecec;color:#9b1c1c}.msg.s{background:#e7f7ee;color:#0d6b37}
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 10px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.1}
+.stat span{font-size:12px;color:var(--soft)}
+.stat.ok b{color:var(--ok)}.stat.no b{color:var(--err)}
+.novo{width:100%;min-height:56px;font-size:16px;margin-bottom:14px;box-shadow:0 10px 24px -12px rgba(21,101,255,.8)}
+.busca{margin-bottom:12px}
+.lista{display:grid;gap:10px}
+.pc{display:grid;grid-template-columns:76px 1fr;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.pc img,.pc .sem{width:76px;height:76px;border-radius:10px;object-fit:cover;background:#eef1f7}
+.pc h3{font-size:14.5px;margin:0 0 2px;line-height:1.3;overflow-wrap:anywhere}
+.pc .mt{font-size:12.5px;color:var(--soft)}
+.pc .pr{font-weight:800;margin-top:3px}.pc .pr s{color:var(--soft);font-weight:500;font-size:12px;margin-left:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#eef1f7;color:var(--soft)}
+.tag.pub{background:#e3edff;color:var(--brand-d)}.tag.esg{background:#fdecec;color:var(--err)}
+.acoes{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.acoes .btn{min-height:44px;padding:0 8px;font-size:13.5px}
+@media(min-width:700px){.pc{grid-template-columns:76px 1fr auto;align-items:center}.acoes{grid-column:auto;grid-template-columns:repeat(3,auto)}}
+.vazio{text-align:center;padding:30px 16px}
+/* form */
+.sec{margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-width:48px;min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.est{display:grid;gap:8px;margin-top:12px}
+.est-l{display:grid;grid-template-columns:60px 1fr 44px;gap:8px;align-items:center}
+.est-l b{font-size:16px;text-align:center}
+.est-l .in{min-height:44px}
+.x{width:44px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:20px;cursor:pointer;color:var(--soft)}
+.outra{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.fotos-bt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fotos-bt label{margin:0}
+.fotos-bt .btn{width:100%}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.ft{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#eef1f7}
+.ft.main{border-color:var(--brand)}
+.ft img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.ft .badge{position:absolute;top:6px;left:6px;background:var(--brand);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px}
+.ft .st{position:absolute;inset:auto 0 44px 0;height:5px;background:rgba(0,0,0,.15)}
+.ft .st i{display:block;height:100%;width:0;background:var(--volt);transition:width .2s}
+.ft .ops{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line)}
+.ft .ops button{min-height:44px;border:0;background:none;cursor:pointer;font-size:17px}
+.ft .ops button:disabled{opacity:.3}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.switch input{width:52px;height:30px;appearance:none;-webkit-appearance:none;background:#cfd5e1;border-radius:999px;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.switch input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked{background:var(--ok)}.switch input:checked::after{left:25px}
+.barra{position:sticky;bottom:0;z-index:15;background:rgba(244,246,251,.96);backdrop-filter:blur(6px);
+  border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));margin:0 -16px -16px}
+.barra .in2{max-width:860px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.prog{height:6px;background:#dfe4ee;border-radius:999px;overflow:hidden;margin:0 auto 8px;max-width:860px}
+.prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.rasc{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff7e6;color:#8a5300;border-radius:12px;padding:6px 6px 6px 12px;font-size:13.5px;margin-bottom:12px}
+/* toast + dialog + offline */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:60;
+  background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);
+  transition:opacity .2s,transform .2s;pointer-events:none;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.e{background:var(--err)}.toast.s{background:var(--ok)}
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(3,8,20,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.dlg .box{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:420px;margin-bottom:env(safe-area-inset-bottom)}
+.dlg .box p{margin:0 0 16px}
+.dlg .bts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:600px){.dlg{align-items:center}}
+.off{position:fixed;top:0;left:0;right:0;z-index:70;background:var(--warn);color:#fff;text-align:center;font-size:13.5px;font-weight:700;
+  padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+.carr{display:grid;place-items:center;min-height:60vh;color:var(--soft)}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:g .7s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="off" id="off" hidden>Sem conexão com a internet</div>
+
+<div id="vLoad" class="carr">Carregando…</div>
+
+<!-- login / senha -->
+<div id="vAuth" class="auth" hidden>
+  <img class="logo" src="../LOJATENISLAYOUTPARACRIÇÃODOCLIENTE_files/boxmd-logo.webp" alt="BOX MD SURF">
+  <div class="card">
+    <div id="authMsg"></div>
+    <form id="fLogin">
+      <h2>Entrar no painel</h2>
+      <div class="f"><label for="lEmail">E-mail</label><input class="in" id="lEmail" type="email" autocomplete="username" required></div>
+      <div class="f"><label for="lSenha">Senha</label><input class="in" id="lSenha" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-p btn-w" type="submit">Entrar</button>
+      <p style="text-align:center;margin:10px 0 0"><button class="link" type="button" data-auth="esqueci">Esqueci minha senha</button></p>
+    </form>
+    <form id="fEsqueci" hidden>
+      <h2>Recuperar senha</h2>
+      <p class="muted" style="margin-top:0">Enviaremos um link para criar uma nova senha.</p>
+      <div class="f"><label for="eEmail">E-mail</label><input class="in" id="eEmail" type="email" autocomplete="email" required></div>
+      <button class="btn btn-p btn-w" type="submit">Enviar link</button>
+      <p style="text-align:center;margin:10px 0 0"><button class="link" type="button" data-auth="login">Voltar para o login</button></p>
+    </form>
+    <form id="fNova" hidden>
+      <h2>Nova senha</h2>
+      <div class="f"><label for="nSenha">Nova senha</label><input class="in" id="nSenha" type="password" autocomplete="new-password" minlength="8" required><small>Mínimo de 8 caracteres.</small></div>
+      <div class="f"><label for="nSenha2">Repita a senha</label><input class="in" id="nSenha2" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="btn btn-p btn-w" type="submit">Salvar nova senha</button>
+    </form>
+  </div>
+</div>
+
+<!-- app -->
+<div id="vApp" hidden>
+  <header class="top">
+    <img src="../LOJATENISLAYOUTPARACRIÇÃODOCLIENTE_files/boxmd-logo.webp" alt="">
+    <h1 id="topTit">Produtos</h1>
+    <button class="btn btn-t" id="btSair" type="button">Sair</button>
+  </header>
+
+  <main class="wrap" id="vLista">
+    <div class="stats">
+      <div class="stat"><b id="sTot">0</b><span>Produtos</span></div>
+      <div class="stat ok"><b id="sDisp">0</b><span>Disponíveis</span></div>
+      <div class="stat no"><b id="sEsg">0</b><span>Esgotados</span></div>
+    </div>
+    <a class="btn btn-p novo" href="#novo">＋ Cadastrar produto</a>
+    <input class="in busca" id="busca" type="search" placeholder="Buscar por nome ou marca" autocomplete="off" aria-label="Buscar produtos">
+    <div class="lista" id="lista"></div>
+    <div class="card vazio" id="migrar" hidden>
+      <p style="margin-top:0"><b>Importar os produtos que já estão na loja</b></p>
+      <p class="muted">Traz os produtos atuais da vitrine, com fotos e preços, para o painel. Produtos já importados são ignorados.</p>
+      <button class="btn btn-g btn-w" id="btMigrar" type="button">Importar produtos da loja</button>
+      <p class="muted" id="migrarSt" style="margin-bottom:0"></p>
+    </div>
+  </main>
+
+  <main class="wrap" id="vForm" hidden>
+    <div class="rasc" id="rasc" hidden><span>Rascunho recuperado.</span><button class="link" type="button" id="btDescartar">Descartar</button></div>
+    <form id="fProd" novalidate>
+      <div class="card sec">
+        <h2>Informações</h2>
+        <div class="f"><label class="req" for="pNome">Nome</label><input class="in" id="pNome" name="name" maxlength="120" autocomplete="off"></div>
+        <div class="row2">
+          <div class="f"><label class="req" for="pMarca">Marca</label><input class="in" id="pMarca" name="brand" list="lMarcas" maxlength="60" autocomplete="off"></div>
+          <div class="f"><label for="pModelo">Modelo</label><input class="in" id="pModelo" name="model" list="lModelos" maxlength="80" autocomplete="off"></div>
+        </div>
+        <div class="row2">
+          <div class="f"><label class="req" for="pCat">Categoria</label><input class="in" id="pCat" name="category" list="lCats" maxlength="60" autocomplete="off"></div>
+          <div class="f"><label for="pCor">Cor</label><input class="in" id="pCor" name="color" maxlength="60" autocomplete="off"></div>
+        </div>
+        <datalist id="lMarcas"></datalist><datalist id="lModelos"></datalist><datalist id="lCats"><option value="Tênis"></option></datalist>
+      </div>
+
+      <div class="card sec">
+        <h2>Preço</h2>
+        <div class="row2">
+          <div class="f"><label class="req" for="pPreco">Preço original (R$)</label><input class="in" id="pPreco" name="price" inputmode="decimal" placeholder="249,90" autocomplete="off"></div>
+          <div class="f"><label for="pPromo">Preço promocional (R$)</label><input class="in" id="pPromo" name="promo" inputmode="decimal" placeholder="149,90" autocomplete="off"><small>Opcional. Menor que o original.</small></div>
+        </div>
+      </div>
+
+      <div class="card sec">
+        <h2>Fotos</h2>
+        <div class="fotos-bt">
+          <label class="btn btn-g">📷 Câmera<input type="file" id="inCam" accept="image/*" capture="environment" hidden></label>
+          <label class="btn btn-g">🖼️ Galeria<input type="file" id="inGal" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" multiple hidden></label>
+        </div>
+        <small class="muted" style="display:block;margin-top:8px">Até 10 fotos (JPG, PNG, WEBP). A marcada com ★ é a principal.</small>
+        <div class="er" id="erFotos" style="color:var(--err);font-weight:600;font-size:13px"></div>
+        <div class="galeria" id="galeria"></div>
+      </div>
+
+      <div class="card sec">
+        <h2>Numerações e estoque</h2>
+        <div class="chips" id="chips"></div>
+        <div class="outra"><input class="in" id="pOutra" placeholder="Outra numeração (ex.: 46 ou 38/39)" maxlength="10" autocomplete="off"><button class="btn btn-g" type="button" id="btOutra">Adicionar</button></div>
+        <div class="est" id="est"></div>
+        <div class="er" id="erTams" style="color:var(--err);font-weight:600;font-size:13px;margin-top:8px"></div>
+      </div>
+
+      <div class="card sec">
+        <h2>Detalhes</h2>
+        <div class="f"><label for="pDesc">Descrição</label><textarea class="in" id="pDesc" name="description" maxlength="3000"></textarea></div>
+        <div class="f"><label for="pSpecs">Especificações</label><textarea class="in" id="pSpecs" name="specs" maxlength="3000" placeholder="Material: Couro sintético&#10;Solado: Borracha&#10;Peso: 380 g"></textarea><small>Uma por linha, no formato Nome: valor.</small></div>
+      </div>
+
+      <div class="card sec">
+        <div class="switch"><span><b>Publicado na loja</b><br><small class="muted" id="pubTx">Visível para os clientes</small></span><input type="checkbox" id="pPub" name="published" checked aria-label="Publicado na loja"></div>
+      </div>
+
+      <div class="barra">
+        <div class="prog" id="prog" hidden><i></i></div>
+        <div class="in2">
+          <button class="btn btn-g" type="button" id="btCancelar">Cancelar</button>
+          <button class="btn btn-p" type="submit" id="btSalvar">Salvar produto</button>
+        </div>
+      </div>
+    </form>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="dlg" id="dlg" hidden><div class="box" role="alertdialog" aria-modal="true"><p id="dlgTx"></p>
+  <div class="bts"><button class="btn btn-g" id="dlgNao" type="button">Cancelar</button><button class="btn btn-p" id="dlgSim" type="button">Confirmar</button></div></div></div>
+
+<script src="../supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+'use strict';
+var CFG=window.MDSURF_SUPABASE||{};
+var $=function(s){return document.querySelector(s)};
+var BUCKET='produtos', MAX_FOTOS=10, MAX_LADO=1600, MAX_ORIG=20*1024*1024, MAX_FINAL=5*1024*1024;
+var TAMS=['33','34','35','36','37','38','39','40','41','42','43','44','45','46'];
+var RASC='mdsurf-admin-rascunho';
+
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function brl(c){return (c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function slug(t){return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)}
+function norm(t){return slug(t).replace(/-/g,' ')}
+function cents(v){v=String(v||'').trim().replace(/\s|R\$/g,'');if(!v)return null;
+  if(/,/.test(v))v=v.replace(/\./g,'').replace(',','.');
+  if(!/^\d+(\.\d{1,2})?$/.test(v))return NaN;return Math.round(parseFloat(v)*100)}
+function reais(c){return c==null?'':(c/100).toFixed(2).replace('.',',')}
+function uid(){return (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))}
+function tamOrd(a,b){var x=parseFloat(String(a).replace(',','.')),y=parseFloat(String(b).replace(',','.'));return isNaN(x)||isNaN(y)?String(a).localeCompare(String(b)):x-y}
+
+var tt;function toast(m,k){var t=$('#toast');t.textContent=m;t.className='toast on '+(k||'');clearTimeout(tt);tt=setTimeout(function(){t.className='toast'},k==='e'?5000:2800)}
+function confirmar(txt,rot){return new Promise(function(ok){var d=$('#dlg');$('#dlgTx').textContent=txt;$('#dlgSim').textContent=rot||'Confirmar';
+  d.hidden=false;$('#dlgNao').focus();function f(v){d.hidden=true;$('#dlgSim').onclick=$('#dlgNao').onclick=null;ok(v)}
+  $('#dlgSim').onclick=function(){f(true)};$('#dlgNao').onclick=function(){f(false)}})}
+function erroTx(e){var m=(e&&(e.message||e.error_description||e.error))||'';
+  if(!navigator.onLine||/fetch|network|Failed to fetch|NetworkError|Load failed/i.test(m))return 'Sem conexão. Seus dados continuam no formulário, tente de novo.';
+  if(/sem_permissao|42501|row-level security|permission/i.test(m))return 'Sem permissão para esta ação. Entre de novo com a conta de administrador.';
+  if(/sem_numeracao/.test(m))return 'Adicione pelo menos uma numeração.';
+  if(/duplicate|unique/i.test(m))return 'Já existe um registro igual (numeração repetida?).';
+  if(/JWT|expired|session/i.test(m))return 'Sua sessão expirou. Entre de novo.';
+  return 'Não foi possível concluir: '+m}
+
+// ---------- conexão ----------
+function rede(){$('#off').hidden=navigator.onLine}
+window.addEventListener('online',rede);window.addEventListener('offline',rede);rede();
+
+if(!CFG.url||!CFG.anonKey||!window.supabase){
+  $('#vLoad').innerHTML='<div class="wrap"><div class="card"><b>Painel não configurado.</b><p class="muted">Preencha a URL e a chave anon do Supabase em <code>supabase-config.js</code>.</p></div></div>';
+  return;
+}
+var sb=supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+var recuperando=/type=recovery/.test(location.hash);
+
+// ---------- autenticação ----------
+function telaAuth(qual,msg,tipo){
+  $('#vLoad').hidden=true;$('#vApp').hidden=true;$('#vAuth').hidden=false;
+  $('#fLogin').hidden=qual!=='login';$('#fEsqueci').hidden=qual!=='esqueci';$('#fNova').hidden=qual!=='nova';
+  $('#authMsg').innerHTML=msg?'<p class="msg '+(tipo||'e')+'">'+esc(msg)+'</p>':'';
+}
+document.addEventListener('click',function(e){var a=e.target.closest('[data-auth]');if(a)telaAuth(a.getAttribute('data-auth'))});
+
+sb.auth.onAuthStateChange(function(ev){
+  if(ev==='PASSWORD_RECOVERY'){recuperando=true;telaAuth('nova')}
+  if(ev==='SIGNED_OUT'&&!$('#vApp').hidden)telaAuth('login','Sessão encerrada.','s');
+});
+
+async function entrar(){
+  var r=await sb.rpc('is_admin');
+  if(r.error)throw r.error;
+  if(!r.data){await sb.auth.signOut();telaAuth('login','Este e-mail não tem acesso ao painel.');return}
+  $('#vLoad').hidden=true;$('#vAuth').hidden=true;$('#vApp').hidden=false;
+  await carregar();rota();
+}
+
+function trava(form,on,txt){var b=form.querySelector('[type=submit]');b.disabled=on;
+  if(on){b.dataset.tx=b.textContent;b.innerHTML='<span class="spin"></span>'+(txt||'Aguarde…')}else if(b.dataset.tx)b.textContent=b.dataset.tx}
+
+$('#fLogin').addEventListener('submit',async function(e){e.preventDefault();var f=this;if(f.dataset.on)return;f.dataset.on=1;trava(f,true,'Entrando…');
+  try{var r=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lSenha').value});
+    if(r.error){telaAuth('login',/invalid/i.test(r.error.message)?'E-mail ou senha incorretos.':erroTx(r.error))}
+    else{$('#lSenha').value='';await entrar()}}
+  catch(err){telaAuth('login',erroTx(err))}
+  finally{delete f.dataset.on;trava(f,false)}});
+
+$('#fEsqueci').addEventListener('submit',async function(e){e.preventDefault();var f=this;if(f.dataset.on)return;f.dataset.on=1;trava(f,true,'Enviando…');
+  try{var r=await sb.auth.resetPasswordForEmail($('#eEmail').value.trim(),{redirectTo:location.origin+location.pathname});
+    if(r.error)throw r.error;
+    // Mesma resposta exista ou não a conta: não revela quais e-mails são cadastrados.
+    telaAuth('login','Se o e-mail estiver cadastrado, você vai receber o link em instantes.','s')}
+  catch(err){telaAuth('esqueci',erroTx(err))}
+  finally{delete f.dataset.on;trava(f,false)}});
+
+$('#fNova').addEventListener('submit',async function(e){e.preventDefault();var f=this;
+  if($('#nSenha').value!==$('#nSenha2').value){telaAuth('nova','As senhas não conferem.');return}
+  if(f.dataset.on)return;f.dataset.on=1;trava(f,true,'Salvando…');
+  try{var r=await sb.auth.updateUser({password:$('#nSenha').value});if(r.error)throw r.error;
+    recuperando=false;history.replaceState(null,'',location.pathname);toast('Senha alterada.','s');await entrar()}
+  catch(err){telaAuth('nova',erroTx(err))}
+  finally{delete f.dataset.on;trava(f,false)}});
+
+$('#btSair').addEventListener('click',async function(){if(sujo&&!(await confirmar('Sair sem salvar as alterações?','Sair')))return;
+  sujo=false;await sb.auth.signOut();telaAuth('login','Você saiu do painel.','s')});
+
+// ---------- dados ----------
+var produtos=[];
+var SEL='id,slug,name,brand,model,category,color,price_cents,promo_price_cents,description,specs,published,sort_order,created_at,updated_at,'+
+  'product_images(id,url,storage_path,position,is_main),product_variants(size,stock)';
+async function carregar(){
+  var r=await sb.from('products').select(SEL).order('sort_order').order('created_at',{ascending:false});
+  if(r.error){toast(erroTx(r.error),'e');return}
+  produtos=r.data||[];
+  var marcas={},modelos={},cats={'Tênis':1};
+  produtos.forEach(function(p){marcas[p.brand]=1;if(p.model)modelos[p.model]=1;cats[p.category]=1});
+  $('#lMarcas').innerHTML=Object.keys(marcas).sort().map(function(m){return '<option value="'+esc(m)+'">'}).join('');
+  $('#lModelos').innerHTML=Object.keys(modelos).sort().map(function(m){return '<option value="'+esc(m)+'">'}).join('');
+  $('#lCats').innerHTML=Object.keys(cats).sort().map(function(m){return '<option value="'+esc(m)+'">'}).join('');
+  pintarLista();
+}
+function estoque(p){return (p.product_variants||[]).reduce(function(s,v){return s+v.stock},0)}
+function capa(p){var im=(p.product_images||[]).slice().sort(function(a,b){return (b.is_main-a.is_main)||(a.position-b.position)})[0];return im&&im.url}
+function pintarLista(){
+  var disp=produtos.filter(function(p){return estoque(p)>0}).length;
+  $('#sTot').textContent=produtos.length;$('#sDisp').textContent=disp;$('#sEsg').textContent=produtos.length-disp;
+  var q=norm($('#busca').value);
+  var l=produtos.filter(function(p){return !q||norm([p.name,p.brand,p.model,p.color].join(' ')).indexOf(q)>=0});
+  $('#lista').innerHTML=l.length?l.map(function(p){
+    var est=estoque(p),img=capa(p),preco=p.promo_price_cents||p.price_cents;
+    return '<article class="pc" data-id="'+p.id+'">'+
+      (img?'<img src="'+esc(img)+'" alt="" loading="lazy">':'<div class="sem"></div>')+
+      '<div><h3>'+esc(p.name)+'</h3><div class="mt">'+esc(p.brand)+(p.model?' · '+esc(p.model):'')+'</div>'+
+        '<div class="pr">'+brl(preco)+(p.promo_price_cents?'<s>'+brl(p.price_cents)+'</s>':'')+'</div>'+
+        '<div class="tags"><span class="tag '+(p.published?'pub':'')+'">'+(p.published?'Publicado':'Oculto')+'</span>'+
+        '<span class="tag '+(est?'':'esg')+'">'+(est?est+' em estoque':'Esgotado')+'</span></div></div>'+
+      '<div class="acoes"><a class="btn btn-g" href="#editar/'+p.id+'">Editar</a>'+
+        '<button class="btn btn-g" type="button" data-pub>'+(p.published?'Ocultar':'Publicar')+'</button>'+
+        '<button class="btn btn-d" type="button" data-del>Excluir</button></div></article>';
+  }).join(''):'<div class="card vazio muted">'+(produtos.length?'Nenhum produto encontrado.':'Nenhum produto cadastrado ainda.')+'</div>';
+  $('#migrar').hidden=produtos.length>0&&!/[?&]importar/.test(location.search);
+}
+$('#busca').addEventListener('input',pintarLista);
+
+$('#lista').addEventListener('click',async function(e){
+  var card=e.target.closest('.pc');if(!card)return;var p=produtos.filter(function(x){return x.id===card.dataset.id})[0];if(!p)return;
+  var b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.hasAttribute('data-pub')){b.disabled=true;
+    var r=await sb.from('products').update({published:!p.published}).eq('id',p.id);
+    b.disabled=false;if(r.error){toast(erroTx(r.error),'e');return}
+    p.published=!p.published;pintarLista();toast(p.published?'Produto publicado na loja.':'Produto ocultado da loja.','s')}
+  if(b.hasAttribute('data-del')){
+    if(!(await confirmar('Excluir "'+p.name+'"? Esta ação não pode ser desfeita.','Excluir')))return;
+    b.disabled=true;
+    var paths=(p.product_images||[]).map(function(i){return i.storage_path}).filter(Boolean);
+    var d=await sb.from('products').delete().eq('id',p.id);
+    if(d.error){b.disabled=false;toast(erroTx(d.error),'e');return}
+    if(paths.length)sb.storage.from(BUCKET).remove(paths);
+    produtos=produtos.filter(function(x){return x!==p});pintarLista();toast('Produto excluído.','s')}
+});
+
+// ---------- rotas ----------
+function rota(){
+  if($('#vApp').hidden)return;
+  var m=location.hash.match(/^#editar\/(.+)$/);
+  if(location.hash==='#novo')abrirForm(null);
+  else if(m){var p=produtos.filter(function(x){return x.id===m[1]})[0];if(p)abrirForm(p);else{location.hash='';toast('Produto não encontrado.','e')}}
+  else{$('#vForm').hidden=true;$('#vLista').hidden=false;$('#topTit').textContent='Produtos';window.scrollTo(0,0)}
+}
+window.addEventListener('hashchange',async function(){
+  if(sujo&&!/^#(novo|editar)/.test(location.hash)){if(!(await confirmar('Sair sem salvar as alterações?','Sair'))){history.pushState(null,'',ultimoHash);return}sujo=false}
+  ultimoHash=location.hash;rota()});
+var ultimoHash=location.hash;
+
+// ---------- formulário ----------
+var atual=null,fotos=[],tams={},sujo=false,salvando=false,removidas=[];
+var F={name:'#pNome',brand:'#pMarca',model:'#pModelo',category:'#pCat',color:'#pCor',price:'#pPreco',promo:'#pPromo',description:'#pDesc',specs:'#pSpecs'};
+
+function abrirForm(p){
+  atual=p;removidas=[];sujo=false;limparErros();
+  $('#vLista').hidden=true;$('#vForm').hidden=false;$('#topTit').textContent=p?'Editar produto':'Novo produto';
+  var v=p?{name:p.name,brand:p.brand,model:p.model,category:p.category,color:p.color,price:reais(p.price_cents),
+    promo:reais(p.promo_price_cents),description:p.description,specs:p.specs,published:p.published}:{category:'Tênis',published:true};
+  tams={};fotos=[];
+  if(p){(p.product_variants||[]).forEach(function(x){tams[x.size]=String(x.stock)});
+    fotos=(p.product_images||[]).slice().sort(function(a,b){return a.position-b.position}).map(function(i){
+      return {id:i.id,url:i.url,path:i.storage_path,main:i.is_main,prev:i.url,pronta:true}});
+    if(fotos.length&&!fotos.some(function(f){return f.main}))fotos[0].main=true}
+  var rasc=!p&&lerRasc();
+  if(rasc){v=rasc.v;tams=rasc.tams||{}}
+  $('#rasc').hidden=!rasc;
+  Object.keys(F).forEach(function(k){$(F[k]).value=v[k]==null?'':v[k]});
+  $('#pPub').checked=v.published!==false;pubTx();
+  pintarTams();pintarFotos();$('#prog').hidden=true;window.scrollTo(0,0);
+}
+function lerRasc(){try{return JSON.parse(localStorage.getItem(RASC)||'null')}catch(e){return null}}
+function salvarRasc(){if(atual)return;try{var v={};Object.keys(F).forEach(function(k){v[k]=$(F[k]).value});v.published=$('#pPub').checked;
+  localStorage.setItem(RASC,JSON.stringify({v:v,tams:tams}))}catch(e){}}
+function apagarRasc(){try{localStorage.removeItem(RASC)}catch(e){}}
+$('#btDescartar').addEventListener('click',function(){apagarRasc();abrirForm(null)});
+$('#fProd').addEventListener('input',function(){sujo=true;salvarRasc()});
+function pubTx(){$('#pubTx').textContent=$('#pPub').checked?'Visível para os clientes':'Oculto: só aparece aqui no painel'}
+$('#pPub').addEventListener('change',pubTx);
+$('#btCancelar').addEventListener('click',function(){location.hash=''});
+window.addEventListener('beforeunload',function(e){if(sujo||salvando){e.preventDefault();e.returnValue=''}});
+
+// numerações
+function pintarTams(){
+  var todas=TAMS.concat(Object.keys(tams).filter(function(t){return TAMS.indexOf(t)<0})).sort(tamOrd);
+  $('#chips').innerHTML=todas.map(function(t){var on=t in tams;
+    return '<button type="button" class="chip'+(on?' on':'')+'" data-t="'+esc(t)+'" aria-pressed="'+on+'">'+esc(t)+'</button>'}).join('');
+  var sel=Object.keys(tams).sort(tamOrd);
+  $('#est').innerHTML=sel.length?'<label style="margin:0">Quantidade em estoque por numeração</label>'+sel.map(function(t){
+    return '<div class="est-l"><b>'+esc(t)+'</b><input class="in" inputmode="numeric" pattern="[0-9]*" maxlength="5" data-est="'+esc(t)+'" value="'+esc(tams[t])+'" aria-label="Estoque da numeração '+esc(t)+'">'+
+      '<button type="button" class="x" data-rm="'+esc(t)+'" aria-label="Remover numeração '+esc(t)+'">×</button></div>'}).join(''):'';
+}
+$('#chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;var t=b.dataset.t;
+  if(t in tams)delete tams[t];else tams[t]='0';sujo=true;pintarTams();salvarRasc()});
+$('#est').addEventListener('input',function(e){var i=e.target.closest('[data-est]');if(!i)return;i.value=i.value.replace(/\D/g,'');tams[i.dataset.est]=i.value});
+$('#est').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(!b)return;delete tams[b.dataset.rm];sujo=true;pintarTams();salvarRasc()});
+function addOutra(){var t=$('#pOutra').value.trim().replace(/\s+/g,'');if(!t)return;
+  var dup=Object.keys(tams).some(function(x){return x.toLowerCase()===t.toLowerCase()});
+  if(dup){toast('A numeração '+t+' já está na lista.','e');return}
+  tams[t]='0';$('#pOutra').value='';sujo=true;pintarTams();salvarRasc()}
+$('#btOutra').addEventListener('click',addOutra);
+$('#pOutra').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addOutra()}});
+
+// fotos
+function pintarFotos(){
+  $('#galeria').innerHTML=fotos.map(function(f,i){
+    return '<div class="ft'+(f.main?' main':'')+'">'+(f.main?'<span class="badge">Principal</span>':'')+
+      '<img src="'+esc(f.prev)+'" alt="Foto '+(i+1)+'">'+
+      (f.pronta?'':'<div class="st"><i style="width:'+(f.pct||0)+'%"></i></div>')+
+      '<div class="ops"><button type="button" data-f="main" data-i="'+i+'" aria-label="Definir como principal">'+(f.main?'★':'☆')+'</button>'+
+      '<button type="button" data-f="esq" data-i="'+i+'" aria-label="Mover para a esquerda"'+(i?'':' disabled')+'>←</button>'+
+      '<button type="button" data-f="dir" data-i="'+i+'" aria-label="Mover para a direita"'+(i<fotos.length-1?'':' disabled')+'>→</button>'+
+      '<button type="button" data-f="rm" data-i="'+i+'" aria-label="Remover foto">🗑</button></div></div>'}).join('');
+}
+$('#galeria').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b||salvando)return;var i=+b.dataset.i,a=b.dataset.f;
+  if(a==='main')fotos.forEach(function(f,k){f.main=k===i});
+  if(a==='esq'&&i>0)fotos.splice(i-1,0,fotos.splice(i,1)[0]);
+  if(a==='dir'&&i<fotos.length-1)fotos.splice(i+1,0,fotos.splice(i,1)[0]);
+  if(a==='rm'){var f=fotos.splice(i,1)[0];if(f.path&&f.pronta&&atual)removidas.push(f.path);if(f.blob)URL.revokeObjectURL(f.prev);
+    if(f.main&&fotos[0])fotos[0].main=true}
+  sujo=true;pintarFotos()});
+
+function decodifica(file){
+  if(window.createImageBitmap)return createImageBitmap(file,{imageOrientation:'from-image'}).catch(function(){return viaImg(file)});
+  return viaImg(file)}
+function viaImg(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){ok(im)};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('arquivo não é uma imagem válida'))};im.src=u})}
+function comprime(src){
+  var w=src.width,h=src.height,k=Math.min(1,MAX_LADO/Math.max(w,h));
+  var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  if(src.close)src.close();
+  return new Promise(function(ok){c.toBlob(function(b){
+    if(b&&b.type==='image/webp')return ok(b);
+    c.toBlob(function(j){ok(j)},'image/jpeg',.85)},'image/webp',.82)})}
+
+async function addArquivos(lista){
+  $('#erFotos').textContent='';
+  var arr=[].slice.call(lista||[]);
+  for(var i=0;i<arr.length;i++){var file=arr[i];
+    if(fotos.length>=MAX_FOTOS){$('#erFotos').textContent='Limite de '+MAX_FOTOS+' fotos por produto.';break}
+    if(file.type&&!/^image\//.test(file.type)){$('#erFotos').textContent=file.name+': formato não suportado.';continue}
+    if(file.size>MAX_ORIG){$('#erFotos').textContent=file.name+': arquivo muito grande (máx. 20 MB).';continue}
+    try{var bmp=await decodifica(file);
+      if((bmp.width||0)<200||(bmp.height||0)<200){$('#erFotos').textContent=file.name+': imagem muito pequena (mín. 200 px).';continue}
+      var blob=await comprime(bmp);
+      if(!blob||blob.size>MAX_FINAL){$('#erFotos').textContent=file.name+': não foi possível otimizar a imagem.';continue}
+      fotos.push({blob:blob,prev:URL.createObjectURL(blob),main:!fotos.some(function(f){return f.main}),pronta:false,pct:0});
+      sujo=true;pintarFotos()}
+    catch(err){$('#erFotos').textContent=file.name+': não é uma imagem válida.'}}
+}
+['#inCam','#inGal'].forEach(function(s){$(s).addEventListener('change',async function(){await addArquivos(this.files);this.value=''})});
+
+async function token(){var s=(await sb.auth.getSession()).data.session;if(!s)throw new Error('session expired');return s.access_token}
+function envia(f,tk,onp){
+  var ext=f.blob.type==='image/webp'?'webp':'jpg',path=uid()+'.'+ext;
+  return new Promise(function(ok,no){var x=new XMLHttpRequest();
+    x.open('POST',CFG.url+'/storage/v1/object/'+BUCKET+'/'+path);
+    x.setRequestHeader('Authorization','Bearer '+tk);x.setRequestHeader('apikey',CFG.anonKey);
+    x.setRequestHeader('Content-Type',f.blob.type);x.setRequestHeader('x-upsert','false');x.setRequestHeader('cache-control','31536000');
+    x.upload.onprogress=function(e){if(e.lengthComputable)onp(e.loaded/e.total)};
+    x.onload=function(){if(x.status>=200&&x.status<300)ok({path:path,url:CFG.url+'/storage/v1/object/public/'+BUCKET+'/'+path});
+      else{var m='';try{m=JSON.parse(x.responseText).message}catch(e){}no(new Error(m||('upload '+x.status)))}};
+    x.onerror=function(){no(new Error('Failed to fetch'))};x.send(f.blob)})}
+
+// validação
+function limparErros(){document.querySelectorAll('#fProd .bad').forEach(function(i){i.classList.remove('bad')});
+  document.querySelectorAll('#fProd .f .er').forEach(function(e){e.remove()});$('#erTams').textContent='';$('#erFotos').textContent=''}
+function marca(sel,msg){var i=$(sel);i.classList.add('bad');var e=document.createElement('div');e.className='er';e.textContent=msg;i.parentNode.appendChild(e);return i}
+function validar(){
+  limparErros();var primeiro=null,g=function(x){primeiro=primeiro||x};
+  if(!$('#pNome').value.trim())g(marca('#pNome','Informe o nome.'));
+  if(!$('#pMarca').value.trim())g(marca('#pMarca','Informe a marca.'));
+  if(!$('#pCat').value.trim())g(marca('#pCat','Informe a categoria.'));
+  var pr=cents($('#pPreco').value),po=cents($('#pPromo').value);
+  if(pr==null)g(marca('#pPreco','Informe o preço.'));else if(isNaN(pr)||pr<=0)g(marca('#pPreco','Preço inválido. Use o formato 149,90.'));
+  if(po!=null){if(isNaN(po)||po<=0)g(marca('#pPromo','Preço inválido.'));else if(pr>0&&po>=pr)g(marca('#pPromo','Precisa ser menor que o preço original.'))}
+  var ks=Object.keys(tams),vistos={};
+  if(!ks.length){$('#erTams').textContent='Selecione pelo menos uma numeração.';g($('#chips'))}
+  ks.forEach(function(t){var k=t.toLowerCase();if(vistos[k]){$('#erTams').textContent='Numeração repetida: '+t;g($('#chips'))}vistos[k]=1;
+    var v=tams[t];if(v===''||!/^\d+$/.test(v)||+v>99999){var i=document.querySelector('[data-est="'+CSS.escape(t)+'"]');if(i){i.classList.add('bad');g(i)}
+      $('#erTams').textContent='Informe o estoque (número inteiro, 0 ou mais) de cada numeração.'}});
+  if(!fotos.length){$('#erFotos').textContent='Adicione pelo menos uma foto.';g($('#galeria'))}
+  if(primeiro){(primeiro.focus&&primeiro.tagName!=='DIV')?primeiro.focus():primeiro.scrollIntoView({block:'center',behavior:'smooth'});return null}
+  return {price:pr,promo:po}
+}
+
+$('#fProd').addEventListener('submit',async function(e){
+  e.preventDefault();if(salvando)return;
+  var ok=validar();if(!ok){toast('Confira os campos destacados.','e');return}
+  if(!navigator.onLine){toast('Sem conexão. Seus dados continuam no formulário.','e');return}
+  salvando=true;var f=this;trava(f,true,'Salvando…');$('#btCancelar').disabled=true;
+  var bar=$('#prog'),bi=bar.querySelector('i');bar.hidden=false;bi.style.width='3%';
+  try{
+    var novas=fotos.filter(function(x){return !x.pronta});
+    if(novas.length){var tk=await token();
+      for(var i=0;i<novas.length;i++){var ft=novas[i];
+        var r=await envia(ft,tk,function(p){ft.pct=Math.round(p*100);bi.style.width=Math.round(((i+p)/novas.length)*90)+'%';
+          var el=$('#galeria').children[fotos.indexOf(ft)];if(el){var s=el.querySelector('.st i');if(s)s.style.width=ft.pct+'%'}});
+        ft.path=r.path;ft.url=r.url;ft.pronta=true;pintarFotos()}}
+    bi.style.width='95%';
+    var v={};Object.keys(F).forEach(function(k){v[k]=$(F[k]).value.trim()});
+    var payload={id:atual?atual.id:null,slug:slug(v.name+(v.color?' '+v.color:'')),name:v.name,brand:v.brand,model:v.model,
+      category:v.category,color:v.color,price_cents:ok.price,promo_price_cents:ok.promo,description:v.description,specs:v.specs,
+      published:$('#pPub').checked,
+      variants:Object.keys(tams).sort(tamOrd).map(function(t){return {size:t,stock:+tams[t]}}),
+      images:fotos.map(function(x){return {url:x.url,path:x.path||'',main:!!x.main}})};
+    var s=await sb.rpc('admin_save_product',{payload:payload});
+    if(s.error)throw s.error;
+    bi.style.width='100%';
+    if(removidas.length)sb.storage.from(BUCKET).remove(removidas);
+    apagarRasc();sujo=false;salvando=false;
+    toast(atual?'Produto atualizado.':'Produto cadastrado.','s');
+    await carregar();location.hash='';
+  }catch(err){toast(erroTx(err),'e')}
+  finally{salvando=false;trava(f,false);$('#btCancelar').disabled=false;setTimeout(function(){bar.hidden=true;bi.style.width='0'},600)}
+});
+
+// ---------- importar produtos atuais da loja ----------
+$('#btMigrar').addEventListener('click',async function(){
+  var b=this,st=$('#migrarSt');if(b.disabled)return;
+  if(!(await confirmar('Importar os produtos da vitrine atual para o painel?','Importar')))return;
+  b.disabled=true;
+  try{
+    var m=await (await fetch('migracao.json',{cache:'no-store'})).json();
+    var ja={};produtos.forEach(function(p){ja[p.slug]=1});
+    var fila=m.produtos.filter(function(p){return !ja[p.slug]}),feitos=0,falhas=[],tk=await token();
+    for(var i=0;i<fila.length;i++){var p=fila[i];st.textContent='Importando '+(i+1)+' de '+fila.length+': '+p.name;
+      try{var blob=await (await fetch('../'+p.image)).blob();
+        var img=await comprime(await decodifica(blob));
+        var up=await envia({blob:img},tk,function(){});
+        var r=await sb.rpc('admin_save_product',{payload:{slug:p.slug,name:p.name,brand:p.brand,model:p.model,category:p.category,
+          price_cents:p.price_cents,promo_price_cents:p.promo_price_cents,published:true,
+          variants:m.numeracoes.map(function(t){return {size:t,stock:m.estoque_inicial_por_numeracao}}),
+          images:[{url:up.url,path:up.path,main:true}]}});
+        if(r.error)throw r.error;feitos++}
+      catch(err){falhas.push(p.name)}}
+    if(fila.length){var o=await sb.from('products').select('id,slug');
+      if(!o.error)await Promise.all(m.produtos.map(function(p,k){var x=o.data.filter(function(y){return y.slug===p.slug})[0];
+        return x?sb.from('products').update({sort_order:k}).eq('id',x.id):null}))}
+    st.textContent=feitos+' produto(s) importado(s).'+(falhas.length?' Falharam: '+falhas.join(', ')+'. Toque de novo para tentar só esses.':'');
+    toast(falhas.length?'Importação concluída com falhas.':'Importação concluída.',falhas.length?'e':'s');
+    await carregar();
+  }catch(err){st.textContent=erroTx(err)}
+  finally{b.disabled=false}
+});
+
+// ---------- início ----------
+(async function(){
+  try{
+    var s=(await sb.auth.getSession()).data.session;
+    if(recuperando){telaAuth('nova');return}
+    if(!s){telaAuth('login');return}
+    await entrar();
+  }catch(err){telaAuth('login',erroTx(err))}
+})();
+})();
+</script>
+</body>
+</html>
