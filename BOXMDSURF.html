@@ -4327,7 +4327,6 @@ function renderAtalhos(menu){
     l.push('Tamanho: '+it.option);
     l.push('Quantidade: '+(it.qty||1));
     l.push('Valor: '+brl(it.priceCents*(it.qty||1)));
-    l.push('Cód.: '+codigo(it.handle||''));
     l.push('Ver: '+linkProduto(it.handle||''));
     return l.join('\n');
   }
@@ -4336,8 +4335,19 @@ function renderAtalhos(menu){
     var w=window.open(url,'_blank','noopener');
     if(!w)location.href=url;
   }
+  // Número do pedido: dia e mês + 4 dígitos (ex.: #27114832). O mesmo carrinho
+  // mantém o mesmo número se a pessoa enviar de novo; mudou o carrinho, número novo.
+  function numeroPedido(itens){
+    var chave=itens.map(function(it){return it.handle+'::'+it.option+'x'+(it.qty||1)}).sort().join('|');
+    try{var s=JSON.parse(sessionStorage.getItem('mdsurf-pedido')||'null');if(s&&s.chave===chave)return s.n}catch(e){}
+    var d=new Date(),dd=('0'+d.getDate()).slice(-2),mm=('0'+(d.getMonth()+1)).slice(-2);
+    var n=dd+mm+String(Math.floor(1000+Math.random()*9000));
+    try{sessionStorage.setItem('mdsurf-pedido',JSON.stringify({chave:chave,n:n}))}catch(e){}
+    return n;
+  }
   window.MDSURF_pedidoTexto=function(itens,conta,cliente){
-    var t=[cliente?'Olá! Quero *finalizar a compra* deste pedido do site BOX MD SURF:':'Olá! Vim pelo site BOX MD SURF e quero fazer este pedido:',''];
+    var t=['*Pedido #'+numeroPedido(itens)+'*',
+      cliente?'Olá! Quero *finalizar a compra* deste pedido do site BOX MD SURF:':'Olá! Vim pelo site BOX MD SURF e quero fazer este pedido:',''];
     itens.forEach(function(it,i){t.push(linhaItem(it,i));t.push('')});
     t.push('Subtotal: '+brl(conta.subtotal));
     if(conta.desconto>0)t.push('Desconto combo: - '+brl(conta.desconto));
